@@ -143,9 +143,9 @@ function bindForms(){
  $("#staySearchForm")?.addEventListener("submit",e=>{
   e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
   if(d.checkout<=d.checkin){notify("체크아웃 날짜는 체크인 이후여야 합니다.");return;}
-  const booking='https://www.booking.com/searchresults.ko.html?ss='+encodeURIComponent(resolveStayPlace(d.destination))+'&checkin='+encodeURIComponent(d.checkin)+'&checkout='+encodeURIComponent(d.checkout)+'&group_adults='+encodeURIComponent(d.adults)+'&no_rooms='+encodeURIComponent(d.rooms)+'&group_children='+encodeURIComponent(d.children);
-  const trip='https://kr.trip.com/hotels/list?city='+encodeURIComponent(d.destination)+'&checkin='+encodeURIComponent(d.checkin)+'&checkout='+encodeURIComponent(d.checkout);
-  const agoda='https://www.agoda.com/search?city='+encodeURIComponent(d.destination)+'&checkIn='+encodeURIComponent(d.checkin)+'&checkOut='+encodeURIComponent(d.checkout)+'&rooms='+encodeURIComponent(d.rooms)+'&adults='+encodeURIComponent(d.adults)+'&children='+encodeURIComponent(d.children);
+  const stayPlace=resolveStayPlace(d.destination);\n  const booking='https://www.booking.com/searchresults.ko.html?ss='+encodeURIComponent(stayPlace)+'&checkin='+encodeURIComponent(d.checkin)+'&checkout='+encodeURIComponent(d.checkout)+'&group_adults='+encodeURIComponent(d.adults)+'&no_rooms='+encodeURIComponent(d.rooms)+'&group_children='+encodeURIComponent(d.children);
+  const trip='https://kr.trip.com/hotels/list?city='+encodeURIComponent(stayPlace)+'&checkin='+encodeURIComponent(d.checkin)+'&checkout='+encodeURIComponent(d.checkout);
+  const agoda='https://www.agoda.com/search?city='+encodeURIComponent(stayPlace)+'&checkIn='+encodeURIComponent(d.checkin)+'&checkOut='+encodeURIComponent(d.checkout)+'&rooms='+encodeURIComponent(d.rooms)+'&adults='+encodeURIComponent(d.adults)+'&children='+encodeURIComponent(d.children);
   $("#staySearchResults").innerHTML='<p>입력한 조건으로 아래 예약 사이트에서 객실 가격을 확인하세요.</p><div class="quick"><a class="search-link" target="_blank" rel="noopener" href="'+booking+'">Booking.com 가격 보기 ↗</a><a class="search-link" target="_blank" rel="noopener" href="'+trip+'">Trip.com 가격 보기 ↗</a><a class="search-link" target="_blank" rel="noopener" href="'+agoda+'">Agoda 가격 보기 ↗</a></div><small>사이트별 검색 URL 형식이 달라 조건이 일부 반영되지 않을 수 있습니다. 검색 결과에서 인원·객실·날짜를 확인하세요.</small>';
  });
 
