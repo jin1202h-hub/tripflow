@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s);
 const names={home:"홈",flights:"항공권",stays:"숙소",tours:"투어 · 티켓",deals:"프로모션",assistant:"여행 상담",itinerary:"여행 일정",budget:"경비 관리",prices:"가격 비교 그래프",miles:"마일리지 계산기",report:"여행 리포트",settings:"연동 설정"};
 const guestKey="tripflow-v1";
 const emptyState=()=>({plans:[],expenses:[],prices:[],deals:[],miles:[]});
-const readLocal=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")||emptyState();}catch{return emptyState();}};
+const readLocal=k=>{try{const raw=JSON.parse(localStorage.getItem(k)||"null");if(!raw||typeof raw!=="object"||Array.isArray(raw))return emptyState();const base=emptyState();const merged={...base,...raw};for(const key of Object.keys(base))if(!Array.isArray(merged[key]))merged[key]=[];if(!Number.isFinite(Number(merged.budgetLimit)))merged.budgetLimit=0;return merged;}catch{return emptyState();}};
 let state=readLocal(guestKey);
 let page="home";
 let signedInUser=null;
