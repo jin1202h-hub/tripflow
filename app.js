@@ -117,6 +117,7 @@ function bindForms(){
   notify(date?note+" · "+date+" 출발 조건을 선택했어요. 여행지를 골라 항공권을 검색하세요.":note+" 여행지를 골라 항공권을 검색하세요.");
   document.querySelector(".destination-heading")?.scrollIntoView({behavior:"smooth",block:"start"});
  });
+ $("#swapAirports")?.addEventListener("click",()=>{const from=$("#flightOrigin"),to=$("#flightDestination");if(from&&to){const value=from.value;from.value=to.value;to.value=value;}});
  $("#flightSearchForm")?.addEventListener("submit",e=>{
   e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
   const origin=resolveAirport(d.origin),dest=resolveAirport(d.destination);
@@ -154,6 +155,11 @@ function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:"
 function go(p){page=p;render();$("#sidebar").classList.remove("open");}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>go(b.dataset.page));
 $("#profileButton")?.addEventListener("click",()=>go("settings"));
+window.addEventListener("tripflow-auth-error",event=>{
+ const d=event.detail||{};
+ const m={"auth/unauthorized-domain":"Firebase 승인 도메인에 jin1202h-hub.github.io를 등록해야 합니다.","auth/operation-not-allowed":"Firebase Authentication에서 Google 로그인을 활성화해야 합니다.","auth/invalid-api-key":"Firebase 웹 앱 API 키를 확인해야 합니다."};
+ notify("Google 로그인 오류: "+(m[d.code]||d.message||d.code));
+});
 window.addEventListener("tripflow-auth-change",async event=>{
   const user=event.detail;
   if(user && (!signedInUser || signedInUser.uid!==user.uid)){
