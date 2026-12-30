@@ -17,16 +17,9 @@ window.TripflowAuth = {
   enabled: true,
   get currentUser() { return auth.currentUser; },
   signIn: async () => {
-    try {
-      return await signInWithPopup(auth, provider);
-    } catch (error) {
-      // Popup blockers and some browser configurations require a full-page redirect.
-      if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(error?.code)) {
-        await signInWithRedirect(auth, provider);
-        return null;
-      }
-      throw error;
-    }
+    provider.setCustomParameters({ prompt: "select_account" });
+    await signInWithRedirect(auth, provider);
+    return null;
   },
   completeRedirect: () => getRedirectResult(auth),
   signOut: () => signOut(auth),
