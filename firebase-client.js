@@ -51,6 +51,8 @@ window.TripflowCloud = {
   }
 };
 
+window.dispatchEvent(new Event("tripflow-auth-ready"));
+
 getRedirectResult(auth).catch((error) => {
   console.error("TRIPFLOW Google redirect sign-in failed:", error);
 });
