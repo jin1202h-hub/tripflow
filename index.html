@@ -102,7 +102,7 @@
       root.innerHTML='<section style="margin:24px 0;padding:20px;border:1px solid #a66;border-radius:12px;background:#251b1d;color:#f3dede"><h2 style="margin:0 0 10px">화면을 불러오지 못했습니다</h2><p style="line-height:1.6">일부 저장 데이터 또는 기능 초기화 과정에서 오류가 발생했습니다. 아래 오류 정보를 점검에 사용합니다.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:#ffd5d5"></pre><button type="button" onclick="location.reload()" style="margin-top:12px;padding:10px 16px">다시 불러오기</button></section>';
       root.querySelector("pre").textContent=String(message||"알 수 없는 오류").slice(0,1200);
     }
-    window.addEventListener("error",function(e){if(e.filename&&/app\.js|globe\.js|firebase-client\.js/.test(e.filename))showError(e.message+" · "+e.filename+":"+e.lineno);});
+    window.addEventListener("error",function(e){if(e.target&&e.target.tagName==="SCRIPT")showError("스크립트 파일 로딩 실패: "+e.target.src);else if(e.filename&&/app\.js|globe\.js|firebase-client\.js/.test(e.filename))showError(e.message+" · "+e.filename+":"+e.lineno);},true);
     window.addEventListener("unhandledrejection",function(e){showError(e.reason?.message||e.reason||"비동기 작업 오류");});
   })();
   </script>
