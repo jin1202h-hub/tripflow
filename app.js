@@ -310,5 +310,22 @@ window.addEventListener("tripflow-auth-change",async event=>{
     updateAccount();render();notify("로그아웃했습니다. 게스트 데이터로 전환했습니다.");
   }
 });
-$("#mobileMenu").onclick=()=>$("#sidebar").classList.toggle("open");$("#dismissBanner").onclick=()=>$("#integrationBanner").remove();render();
+$("#mobileMenu").onclick=()=>$("#sidebar").classList.toggle("open");$("#dismissBanner").onclick=()=>$("#integrationBanner").remove();
+const themeKey="tripflow-theme";
+function applyTheme(mode){
+  const selected=mode==="dark"?"dark":"light";
+  document.documentElement.dataset.theme=selected;
+  document.documentElement.style.colorScheme=selected;
+  localStorage.setItem(themeKey,selected);
+  const button=$("#themeToggle");
+  if(button){
+    button.innerHTML=selected==="dark"?'<span class="theme-icon" aria-hidden="true">☀</span><span class="theme-label">화이트 모드</span>':'<span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">다크 모드</span>';
+    button.setAttribute("aria-label",selected==="dark"?"화이트 모드로 전환":"다크 모드로 전환");
+  }
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.content=selected==="dark"?"#0b141d":"#f7f8f6";
+}
+applyTheme(localStorage.getItem(themeKey)||"light");
+$("#themeToggle")?.addEventListener("click",()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
+render();
 
