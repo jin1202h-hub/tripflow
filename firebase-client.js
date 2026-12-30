@@ -2,7 +2,7 @@
 import { firebaseConfig } from "./firebase-config.js";
 
 try {
-  const [{ initializeApp }, { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged },
+  const [{ initializeApp }, { getAuth, GoogleAuthProvider, signInWithRedirect, signInWithPopup, getRedirectResult, signOut, onAuthStateChanged },
          { getFirestore, doc, setDoc, getDoc }] = await Promise.all([
     import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
     import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
@@ -19,7 +19,12 @@ try {
     get currentUser() { return auth.currentUser; },
     signIn: async () => {
       sessionStorage.setItem("tripflow-login-pending", "1");
-      await signInWithRedirect(auth, provider);
+      try {
+        await signInWithRedirect(auth, provider);
+      } catch (redirectError) {
+        sessionStorage.removeItem("tripflow-login-pending");
+        await signInWithPopup(auth, provider);
+      }
     },
     signOut: () => signOut(auth),
     onChange: (fn) => onAuthStateChanged(auth, fn)
