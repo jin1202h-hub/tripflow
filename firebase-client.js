@@ -1,7 +1,7 @@
 // TRIPFLOW Firebase Auth + Firestore integration (Firebase Spark compatible).
 import { firebaseConfig } from "./firebase-config.js";
 
-const [{ initializeApp }, { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged },
+const [{ initializeApp }, { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged },
        { getFirestore, doc, setDoc, getDoc }] = await Promise.all([
   import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
   import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
@@ -21,7 +21,7 @@ window.TripflowAuth = {
       return await signInWithPopup(auth, provider);
     } catch (error) {
       // Popup blockers and some browser configurations require a full-page redirect.
-      if (["auth/popup-blocked", "auth/popup-closed-by-user", "auth/operation-not-supported-in-this-environment"].includes(error?.code)) {
+      if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(error?.code)) {
         await signInWithRedirect(auth, provider);
         return null;
       }
@@ -50,6 +50,10 @@ window.TripflowCloud = {
     return snapshot.exists() ? snapshot.data().data : null;
   }
 };
+
+getRedirectResult(auth).catch((error) => {
+  console.error("TRIPFLOW Google redirect sign-in failed:", error);
+});
 
 onAuthStateChanged(auth, (user) => {
   window.dispatchEvent(new CustomEvent("tripflow-auth-change", {
