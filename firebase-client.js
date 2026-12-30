@@ -2,7 +2,7 @@
 import { firebaseConfig } from "./firebase-config.js";
 
 try {
-  const [{ initializeApp }, { getAuth, GoogleAuthProvider, signInWithRedirect, signInWithPopup, getRedirectResult, signOut, onAuthStateChanged }, { getFirestore, doc, setDoc, getDoc }] = await Promise.all([
+  const [{ initializeApp }, { getAuth, GoogleAuthProvider, signInWithRedirect, signInWithPopup, getRedirectResult, signInAnonymously, signOut, onAuthStateChanged }, { getFirestore, doc, setDoc, getDoc }] = await Promise.all([
     import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
     import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
     import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")
@@ -40,6 +40,7 @@ try {
         throw popupError;
       }
     },
+    signInAnonymous: async () => signInAnonymously(auth),
     signOut: () => signOut(auth),
     onChange: (fn) => onAuthStateChanged(auth, fn)
   };
@@ -70,7 +71,7 @@ try {
   onAuthStateChanged(auth, (user) => {
     if (user) sessionStorage.removeItem("tripflow-login-pending");
     window.dispatchEvent(new CustomEvent("tripflow-auth-change", {
-      detail: user ? { uid: user.uid, displayName: user.displayName || user.email || "사용자", email: user.email } : null
+      detail: user ? { uid: user.uid, displayName: user.displayName || user.email || (user.isAnonymous ? "익명 사용자" : "사용자"), email: user.email, isAnonymous: user.isAnonymous } : null
     }));
   });
 } catch (error) {
