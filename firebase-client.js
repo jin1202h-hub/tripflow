@@ -16,7 +16,19 @@ const provider = new GoogleAuthProvider();
 window.TripflowAuth = {
   enabled: true,
   get currentUser() { return auth.currentUser; },
-  signIn: () => signInWithPopup(auth, provider),
+  signIn: async () => {
+    try {
+      return await signInWithPopup(auth, provider);
+    } catch (error) {
+      // Popup blockers and some browser configurations require a full-page redirect.
+      if (["auth/popup-blocked", "auth/popup-closed-by-user", "auth/operation-not-supported-in-this-environment"].includes(error?.code)) {
+        await signInWithRedirect(auth, provider);
+        return null;
+      }
+      throw error;
+    }
+  },
+  completeRedirect: () => getRedirectResult(auth),
   signOut: () => signOut(auth),
   onChange: (fn) => onAuthStateChanged(auth, fn)
 };
