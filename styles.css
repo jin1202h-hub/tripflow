@@ -172,3 +172,24 @@ body.modal-open{overflow:hidden}
 @media(max-width:520px){.world-explorer{padding:14px}.airport-matches{grid-template-columns:1fr}.budget-summary{grid-template-columns:1fr}.budget-category-list>div{grid-template-columns:75px 1fr}.budget-category-list i{grid-column:1/-1}.provider-modal{padding:0}.provider-window{width:100vw;height:100dvh;border-radius:0}}
 
 .swap-airports{justify-self:start;border:1px solid #405362;border-radius:8px;padding:9px 13px;background:#172633;color:#dce7ef;font:inherit;font-size:12px;cursor:pointer}.search-form label{min-width:0}.search-form input,.search-form select{box-sizing:border-box}.search-results{background:#14212b;color:#d7e3eb;border:1px solid #293b49}.search-results small{color:#a9b8c4}.search-link{background:#c4a36f;color:#111820}
+
+/* Layout alignment pass */
+.world-explorer{width:100%;max-width:100%;margin:18px 0 30px;padding:22px;overflow:hidden}
+.world-head{align-items:center}
+.world-layout{grid-template-columns:minmax(0,1.65fr) minmax(285px,.85fr);align-items:start;gap:16px}
+.globe-frame{width:100%;height:440px;min-height:440px}
+#tripflowGlobe{width:100%;height:440px;min-height:440px}
+.world-detail{width:100%;min-width:0;align-self:stretch}
+.world-actions a{min-width:0;display:flex;align-items:center;justify-content:center;min-height:42px;overflow-wrap:anywhere}
+.airport-picker,.world-account-dashboard{width:100%;min-width:0}
+.page-root>.card{width:100%;min-width:0}
+.search-form{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+.search-form label{min-width:0;width:100%}
+.search-form input,.search-form select{width:100%;min-width:0}
+.search-results{width:100%;min-width:0;margin-top:14px;padding:14px;border-radius:10px}
+.search-results .quick{align-items:stretch}
+.search-results .search-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:10px 14px;border-radius:8px;text-decoration:none;font-size:12px;font-weight:700}
+.world-actions a:focus-visible,.search-link:focus-visible{outline:2px solid #e2bd83;outline-offset:3px}
+@media(max-width:1050px){.world-layout{grid-template-columns:minmax(0,1fr)}.globe-frame,#tripflowGlobe{height:390px;min-height:390px}}
+@media(max-width:800px){.world-explorer{padding:16px}.world-layout{gap:12px}.globe-frame,#tripflowGlobe{height:340px;min-height:340px}.search-form{grid-template-columns:1fr}}
+@media(max-width:520px){.world-explorer{padding:12px}.globe-frame,#tripflowGlobe{height:300px;min-height:300px}.world-price-row{grid-template-columns:1fr 1fr}.world-actions{grid-template-columns:1fr 1fr}.world-account-dashboard{padding:14px}}
