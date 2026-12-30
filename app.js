@@ -53,7 +53,7 @@ function render(){
  html+=card("항공사·비교 사이트",'<div class="link-list">'+items.map(i=>'<a target="_blank" rel="noopener" href="'+i[1]+'"><b>'+i[0]+'</b><span>공식 사이트 열기 ↗</span></a>').join("")+'</div>');
 }
 if(page==="stays"){
- html+=card("숙소 실시간 검색",'<p class="muted">여행지와 숙박 조건을 입력하면 예약 플랫폼의 현재 객실 검색 결과로 이동합니다. 세금·수수료와 취소 조건을 포함한 최종 금액을 확인하세요.</p><form id="staySearchForm" class="form-grid search-form"><label>여행지<input name="destination" placeholder="예: 오사카" required></label><label>체크인<input name="checkin" type="date" required></label><label>체크아웃<input name="checkout" type="date" required></label><label>객실 수<input name="rooms" type="number" min="1" max="8" value="1" required></label><label>성인<input name="adults" type="number" min="1" max="20" value="2" required></label><label>아동<input name="children" type="number" min="0" max="10" value="0" required></label><button class="primary" type="submit">숙소 가격 검색 ↗</button></form><div id="staySearchResults" class="search-results"></div>');
+ html+=card("숙소 실시간 검색",'<p class="muted">여행지와 숙박 조건을 입력하면 예약 플랫폼의 현재 객실 검색 결과로 이동합니다. 세금·수수료와 취소 조건을 포함한 최종 금액을 확인하세요.</p><form id="staySearchForm" class="form-grid search-form"><label>여행지<input name="destination" id="stayDestination" list="stayDestinationOptions" placeholder="예: 오사카 / 도쿄 / 파리 / 제주" autocomplete="off" required><datalist id="stayDestinationOptions"><option value="도쿄"></option><option value="오사카"></option><option value="후쿠오카"></option><option value="삿포로"></option><option value="타이베이"></option><option value="홍콩"></option><option value="다낭"></option><option value="방콕"></option><option value="싱가포르"></option><option value="발리"></option><option value="파리"></option><option value="런던"></option><option value="뉴욕"></option><option value="제주"></option><option value="부산"></option><option value="서울"></option></datalist></label><label>체크인<input name="checkin" type="date" required></label><label>체크아웃<input name="checkout" type="date" required></label><label>객실 수<input name="rooms" type="number" min="1" max="8" value="1" required></label><label>성인<input name="adults" type="number" min="1" max="20" value="2" required></label><label>아동<input name="children" type="number" min="0" max="10" value="0" required></label><button class="primary" type="submit">숙소 가격 검색 ↗</button></form><div id="staySearchResults" class="search-results"></div>');
  let items=[["호텔스닷컴","https://kr.hotels.com/"],["트립닷컴","https://kr.trip.com/"],["메리어트","https://www.marriott.com/"],["아고다","https://www.agoda.com/"],["Booking.com","https://www.booking.com/"]];
  html+=card("숙소 예약 사이트",'<div class="link-list">'+items.map(i=>'<a target="_blank" rel="noopener" href="'+i[1]+'"><b>'+i[0]+'</b><span>사이트 열기 ↗</span></a>').join("")+'</div>');
 }
@@ -87,6 +87,9 @@ if(page==="tours"){let items=[["마이리얼트립","https://www.myrealtrip.com/
  root.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
  bindForms();
 }
+const KOREAN_PLACE_ALIASES={"인천":["ICN"],"인천공항":["ICN"],"김포":["GMP"],"김해":["PUS"],"부산":["PUS"],"제주":["CJU"],"대구":["TAE"],"청주":["CJJ"],"도쿄":["HND","NRT"],"나리타":["NRT"],"하네다":["HND"],"오사카":["KIX","ITM"],"간사이":["KIX"],"교토":["KIX"],"후쿠오카":["FUK"],"삿포로":["CTS"],"나고야":["NGO"],"오키나와":["OKA"],"타이베이":["TPE"],"대만":["TPE"],"가오슝":["KHH"],"홍콩":["HKG"],"마카오":["MFM"],"상하이":["PVG","SHA"],"베이징":["PEK","PKX"],"칭다오":["TAO"],"하노이":["HAN"],"호치민":["SGN"],"다낭":["DAD"],"나트랑":["CXR"],"방콕":["BKK","DMK"],"푸껫":["HKT"],"싱가포르":["SIN"],"쿠알라룸푸르":["KUL"],"발리":["DPS"],"마닐라":["MNL"],"세부":["CEB"],"뉴욕":["JFK","EWR","LGA"],"로스앤젤레스":["LAX"],"샌프란시스코":["SFO"],"시애틀":["SEA"],"밴쿠버":["YVR"],"토론토":["YYZ"],"런던":["LHR","LGW"],"파리":["CDG","ORY"],"로마":["FCO"],"프랑크푸르트":["FRA"],"암스테르담":["AMS"],"두바이":["DXB"],"시드니":["SYD"],"멜버른":["MEL"]};
+const KOREAN_STAY_NAMES={"도쿄":"Tokyo","오사카":"Osaka","교토":"Kyoto","후쿠오카":"Fukuoka","삿포로":"Sapporo","나고야":"Nagoya","오키나와":"Okinawa","타이베이":"Taipei","가오슝":"Kaohsiung","홍콩":"Hong Kong","상하이":"Shanghai","베이징":"Beijing","칭다오":"Qingdao","하노이":"Hanoi","호치민":"Ho Chi Minh City","다낭":"Da Nang","나트랑":"Nha Trang","방콕":"Bangkok","푸껫":"Phuket","싱가포르":"Singapore","쿠알라룸푸르":"Kuala Lumpur","발리":"Bali","마닐라":"Manila","세부":"Cebu","뉴욕":"New York","로스앤젤레스":"Los Angeles","샌프란시스코":"San Francisco","시애틀":"Seattle","밴쿠버":"Vancouver","토론토":"Toronto","런던":"London","파리":"Paris","로마":"Rome","프랑크푸르트":"Frankfurt","암스테르담":"Amsterdam","두바이":"Dubai","시드니":"Sydney","멜버른":"Melbourne","제주":"Jeju","부산":"Busan","서울":"Seoul"};
+function resolveStayPlace(value){const v=String(value||"").trim();return KOREAN_STAY_NAMES[v]||v;}
 let airportDirectory=[];
 async function loadAirportDirectory(){
  const list=$("#airportOptions");if(!list)return;
@@ -102,6 +105,8 @@ function resolveAirport(value){
  const code=match?match[1]:(/^[A-Za-z0-9]{3}$/.test(v)?v.toUpperCase():null);
  if(code){const found=airportDirectory.find(a=>a.c===code);if(found)return found;}
  const lower=v.toLowerCase();
+ const codes=KOREAN_PLACE_ALIASES[v]||[];const matches=airportDirectory.filter(a=>codes.includes(a.c));
+ if(matches.length)return matches.find(a=>["ICN","NRT","KIX","TPE","BKK","JFK","LHR","CDG"].includes(a.c))||matches[0];
  return airportDirectory.find(a=>a.n.toLowerCase()===lower||(a.city||"").toLowerCase()===lower||a.n.toLowerCase().includes(lower)||(a.city||"").toLowerCase().includes(lower))||null;
 }
 function won(n){return Number(n||0).toLocaleString("ko-KR")+"원";}
@@ -131,7 +136,7 @@ function bindForms(){
  $("#staySearchForm")?.addEventListener("submit",e=>{
   e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
   if(d.checkout<=d.checkin){notify("체크아웃 날짜는 체크인 이후여야 합니다.");return;}
-  const booking='https://www.booking.com/searchresults.ko.html?ss='+encodeURIComponent(d.destination)+'&checkin='+encodeURIComponent(d.checkin)+'&checkout='+encodeURIComponent(d.checkout)+'&group_adults='+encodeURIComponent(d.adults)+'&no_rooms='+encodeURIComponent(d.rooms)+'&group_children='+encodeURIComponent(d.children);
+  const booking='https://www.booking.com/searchresults.ko.html?ss='+encodeURIComponent(resolveStayPlace(d.destination))+'&checkin='+encodeURIComponent(d.checkin)+'&checkout='+encodeURIComponent(d.checkout)+'&group_adults='+encodeURIComponent(d.adults)+'&no_rooms='+encodeURIComponent(d.rooms)+'&group_children='+encodeURIComponent(d.children);
   const trip='https://kr.trip.com/hotels/list?city='+encodeURIComponent(d.destination)+'&checkin='+encodeURIComponent(d.checkin)+'&checkout='+encodeURIComponent(d.checkout);
   const agoda='https://www.agoda.com/search?city='+encodeURIComponent(d.destination)+'&checkIn='+encodeURIComponent(d.checkin)+'&checkOut='+encodeURIComponent(d.checkout)+'&rooms='+encodeURIComponent(d.rooms)+'&adults='+encodeURIComponent(d.adults)+'&children='+encodeURIComponent(d.children);
   $("#staySearchResults").innerHTML='<p>입력한 조건으로 아래 예약 사이트에서 객실 가격을 확인하세요.</p><div class="quick"><a class="search-link" target="_blank" rel="noopener" href="'+booking+'">Booking.com 가격 보기 ↗</a><a class="search-link" target="_blank" rel="noopener" href="'+trip+'">Trip.com 가격 보기 ↗</a><a class="search-link" target="_blank" rel="noopener" href="'+agoda+'">Agoda 가격 보기 ↗</a></div><small>사이트별 검색 URL 형식이 달라 조건이 일부 반영되지 않을 수 있습니다. 검색 결과에서 인원·객실·날짜를 확인하세요.</small>';
