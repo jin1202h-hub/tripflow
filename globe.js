@@ -1,5 +1,7 @@
 (function(){
  let airports=[],globe=null,root=null;
+ const koreanAirportAliases={"인천":"ICN","인천공항":"ICN","김포":"GMP","부산":"PUS","김해":"PUS","제주":"CJU","도쿄":"NRT","나리타":"NRT","하네다":"HND","오사카":"KIX","간사이":"KIX","후쿠오카":"FUK","삿포로":"CTS","나고야":"NGO","오키나와":"OKA","타이베이":"TPE","대만":"TPE","홍콩":"HKG","상하이":"PVG","베이징":"PEK","칭다오":"TAO","하노이":"HAN","호치민":"SGN","다낭":"DAD","나트랑":"CXR","방콕":"BKK","푸껫":"HKT","싱가포르":"SIN","쿠알라룸푸르":"KUL","발리":"DPS","마닐라":"MNL","세부":"CEB","뉴욕":"JFK","로스앤젤레스":"LAX","샌프란시스코":"SFO","시애틀":"SEA","밴쿠버":"YVR","토론토":"YYZ","런던":"LHR","파리":"CDG","로마":"FCO","두바이":"DXB","시드니":"SYD","멜버른":"MEL"};
+
  const $=s=>document.querySelector(s);
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function sunPosition(){const now=new Date(),start=new Date(Date.UTC(now.getUTCFullYear(),0,0));const day=Math.floor((now-start)/86400000),decl=23.44*Math.sin(2*Math.PI*(284+day)/365),lon=(12-(now.getUTCHours()+now.getUTCMinutes()/60))*15,latR=decl*Math.PI/180,lonR=lon*Math.PI/180;return{x:Math.cos(latR)*Math.sin(lonR)*120,y:Math.sin(latR)*120,z:Math.cos(latR)*Math.cos(lonR)*120};}
@@ -18,7 +20,7 @@
   page.prepend(root);
   root.addEventListener("click",e=>{const b=e.target.closest("[data-airport-code]");if(b){const a=airports.find(x=>x.c===b.dataset.airportCode);if(a)setDestination(a);}});
   const search=$("#worldAirportSearch"),matches=$("#worldAirportMatches");
-  search.addEventListener("input",()=>{const q=search.value.trim().toLowerCase();if(q.length<2){matches.innerHTML="";return;}const found=airports.filter(a=>[a.n,a.city,a.c,a.country].some(v=>String(v||"").toLowerCase().includes(q))).slice(0,18);matches.innerHTML=found.map(a=>'<button type="button" data-airport-code="'+esc(a.c)+'"><b>'+esc(a.n)+'</b><small>'+esc([a.city,a.country,a.c].filter(Boolean).join(" · "))+'</small></button>').join("")||"<p>검색 결과가 없습니다.</p>";});
+  search.addEventListener("input",()=>{const q=search.value.trim().toLowerCase();if(q.length<2){matches.innerHTML="";return;}const alias=koreanAirportAliases[search.value.trim()];const found=airports.filter(a=>(alias?a.c===alias:[a.n,a.city,a.c,a.country].some(v=>String(v||"").toLowerCase().includes(q)))).slice(0,18);matches.innerHTML=found.map(a=>'<button type="button" data-airport-code="'+esc(a.c)+'"><b>'+esc(a.n)+'</b><small>'+esc([a.city,a.country,a.c].filter(Boolean).join(" · "))+'</small></button>').join("")||"<p>검색 결과가 없습니다.</p>";});
   root.querySelector(".dashboard-shortcuts").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)document.querySelector('[data-page="'+b.dataset.go+'"]')?.click();});
   try{
    const response=await fetch("./airports.json");if(!response.ok)throw new Error("airport data unavailable");airports=await response.json();
