@@ -37,7 +37,7 @@ function render(){
   html='<section class="flive-home"><div class="flive-topline"><span>TRIPFLOW / WEEKEND DISCOVERY</span><span>SMART TRAVEL PLANNER</span></div><div class="flive-hero"><p class="eyebrow">YOUR NEXT WEEKEND, DISCOVERED</p><h1>이번 주말, 어디로<br><em>떠나볼까요?</em></h1><p class="flive-sub">쓸 수 있는 연차와 여행 시기에 맞춰 다음 여행지를 찾아보세요.</p><div class="leave-panel"><label>사용 가능한 연차<select id="leaveCount"><option value="0">연차 0일 · 주말 여행</option><option value="1">연차 1일</option><option value="2" selected>연차 2일</option><option value="3">연차 3일</option><option value="4">연차 4일</option><option value="5">연차 5일</option></select></label><label>여행 시작일<input id="discoveryDate" type="date"></label><label>여행 기간<select id="tripLength"><option value="2">2박 3일</option><option value="3" selected>3박 4일</option><option value="4">4박 5일</option><option value="5">5박 6일</option><option value="7">7박 8일</option></select></label><button class="primary" id="applyDiscovery">조건 적용</button></div></div><div class="destination-heading"><div><p class="eyebrow">DESTINATIONS TO EXPLORE</p><h2>지금 떠나기 좋은 여행지</h2><p>FLIVE에서 실제 왕복 항공권 가격과 날짜별 운임을 확인하세요. TRIPFLOW는 확인되지 않은 가격을 임의로 표시하지 않습니다.</p></div><div class="destination-filters"><button class="region-filter active" data-region="all">전체</button><button class="region-filter" data-region="japan">일본</button><button class="region-filter" data-region="asia">아시아</button><button class="region-filter" data-region="long">장거리</button></div></div><div class="destination-grid" id="destinationGrid">' + destinations.map((d,i)=>'<article class="destination-card" data-region="'+d[2]+'"><div class="destination-number">'+String(i+1).padStart(2,"0")+'</div><div class="destination-info"><span>'+d[1]+'</span><h3>'+d[0]+'</h3><small>추천 일정 · '+d[3]+'</small></div><a href="'+d[4]+'" target="_blank" rel="noopener">FLIVE 가격 확인 ↗</a></article>').join("") + '</div><div class="flive-note"><span>TRIPFLOW</span><p>목적지를 선택하면 FLIVE의 실제 항공권 가격 검색으로 이동합니다. FLIVE에서 최신 운임과 날짜별 가격을 확인하세요.</p></div><div class="grid three flive-stats">' + card("나의 여행 일정",'<strong class="metric">'+state.plans.length+'</strong><p>저장된 일정</p>')+card("여행 경비",'<strong class="metric">'+state.expenses.length+'</strong><p>저장된 지출 기록</p>')+card("여행 도구",'<div class="quick"><button data-go="itinerary">일정 만들기</button><button data-go="budget">예산 관리</button><button data-go="miles">마일리지 계산</button></div>')+'</div></section>';
  } else { $("#appShell")?.classList.remove("home-mode"); }
  if(page==="flights"){
- html+=card("항공권 실시간 검색",'<p class="muted">검색 조건을 입력하면 항공권 판매처의 현재 검색 결과로 이동합니다. 가격은 판매처에서 실시간으로 확인하세요.</p><form id="flightSearchForm" class="form-grid search-form"><label>출발 도시 / 공항<input name="origin" value="서울" placeholder="예: 서울" required></label><label>도착 도시 / 공항<input name="destination" placeholder="예: 도쿄" required></label><label>가는 날<input name="depart" type="date" required></label><label>오는 날 (편도는 비워두기)<input name="return" type="date"></label><label>인원<input name="adults" type="number" min="1" max="9" value="1" required></label><label>좌석 등급<select name="cabin"><option value="economy">일반석</option><option value="premium_economy">프리미엄 일반석</option><option value="business">비즈니스</option><option value="first">일등석</option></select></label><button class="primary" type="submit">항공권 가격 검색 ↗</button></form><div id="flightSearchResults" class="search-results"></div>');
+ html+=card("항공권 실시간 검색",'<p class="muted">검색 조건을 입력하면 항공권 판매처의 현재 검색 결과로 이동합니다. 가격은 판매처에서 실시간으로 확인하세요.</p><form id="flightSearchForm" class="form-grid search-form"><label>출발 공항 / 지역<input name="origin" id="flightOrigin" list="airportOptions" value="Seoul Incheon International Airport (ICN) · Seoul, KR" placeholder="도시·공항명·IATA 코드 검색" autocomplete="off" required></label><label>도착 공항 / 지역<input name="destination" id="flightDestination" list="airportOptions" placeholder="도시·공항명·IATA 코드 검색" autocomplete="off" required></label><datalist id="airportOptions"></datalist><label>가는 날<input name="depart" type="date" required></label><label>오는 날 (편도는 비워두기)<input name="return" type="date"></label><label>인원<input name="adults" type="number" min="1" max="9" value="1" required></label><label>좌석 등급<select name="cabin"><option value="economy">일반석</option><option value="premium_economy">프리미엄 일반석</option><option value="business">비즈니스</option><option value="first">일등석</option></select></label><button class="primary" type="submit">항공권 가격 검색 ↗</button></form><div id="flightSearchResults" class="search-results"></div>');
  let items=[["대한항공","https://www.koreanair.com/"],["아시아나항공","https://flyasiana.com/"],["제주항공","https://www.jejuair.net/"],["Google Flights","https://www.google.com/travel/flights"],["Skyscanner","https://www.skyscanner.co.kr/"]];
  html+=card("항공사·비교 사이트",'<div class="link-list">'+items.map(i=>'<a target="_blank" rel="noopener" href="'+i[1]+'"><b>'+i[0]+'</b><span>공식 사이트 열기 ↗</span></a>').join("")+'</div>');
 }
@@ -65,6 +65,23 @@ if(page==="tours"){let items=[["마이리얼트립","https://www.myrealtrip.com/
  root.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
  bindForms();
 }
+let airportDirectory=[];
+async function loadAirportDirectory(){
+ const list=$("#airportOptions");if(!list)return;
+ try{
+  const response=await fetch("./airports.json");if(!response.ok)throw new Error("airport list unavailable");
+  airportDirectory=await response.json();
+  list.innerHTML=airportDirectory.map(a=>'<option value="'+esc(a.n+' ('+a.c+') · '+(a.city?a.city+', ':'')+a.country)+'"></option>').join("");
+ }catch(error){notify("공항 목록 로딩 실패. IATA 코드로 검색할 수 있습니다.");}
+}
+function resolveAirport(value){
+ const v=String(value||"").trim();if(!v)return null;
+ const match=v.match(/\(([A-Z0-9]{3})\)/);
+ const code=match?match[1]:(/^[A-Za-z0-9]{3}$/.test(v)?v.toUpperCase():null);
+ if(code){const found=airportDirectory.find(a=>a.c===code);if(found)return found;}
+ const lower=v.toLowerCase();
+ return airportDirectory.find(a=>a.n.toLowerCase()===lower||a.city.toLowerCase()===lower||a.n.toLowerCase().includes(lower)||a.city.toLowerCase().includes(lower))||null;
+}
 function won(n){return Number(n||0).toLocaleString("ko-KR")+"원";}
 function list(arr,type){return arr.length?'<ul class="records">'+arr.map((x,i)=>'<li><span><b>'+esc(x.place||x.item||x.name||x.card||"기록")+'</b><small>'+esc(x.date||x.until||"")+' '+(x.amount?won(x.amount):"")+'</small></span><button data-del="'+type+'" data-i="'+i+'">삭제</button></li>').join("")+'</ul>':'<p class="muted">아직 기록이 없습니다.</p>';}
 function bindForms(){
@@ -80,11 +97,13 @@ function bindForms(){
  });
  $("#flightSearchForm")?.addEventListener("submit",e=>{
   e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
-  const origin=d.origin.trim(),dest=d.destination.trim();
-  const query='Flights from '+origin+' to '+dest+' on '+d.depart+(d.return?' returning '+d.return:' one way')+' for '+d.adults+' adults '+d.cabin;
+  const origin=resolveAirport(d.origin),dest=resolveAirport(d.destination);
+  if(!origin||!dest){notify("공항 목록에서 출발지와 도착지를 선택하거나 IATA 코드(예: ICN)를 입력해 주세요.");return;}
+  const query='Flights from '+origin.c+' to '+dest.c+' on '+d.depart+(d.return?' returning '+d.return:' one way')+' for '+d.adults+' adults '+d.cabin;
   const google='https://www.google.com/travel/flights?q='+encodeURIComponent(query);
-  const sky='https://www.skyscanner.co.kr/transport/flights/';
-  $("#flightSearchResults").innerHTML='<p>입력한 조건으로 아래 비교 사이트에서 검색하세요.</p><div class="quick"><a class="search-link" target="_blank" rel="noopener" href="'+google+'">Google Flights에서 가격 보기 ↗</a><a class="search-link" target="_blank" rel="noopener" href="'+sky+'">Skyscanner에서 가격 보기 ↗</a></div><small>검색 조건이 일부 사이트에 자동 입력되지 않을 수 있습니다. 결과 화면에서 출발지·도착지·날짜를 확인하세요.</small>';
+  const dates=d.depart.replaceAll("-","").slice(2)+(d.return?'/'+d.return.replaceAll("-","").slice(2):'');
+  const sky='https://www.skyscanner.co.kr/transport/flights/'+origin.c.toLowerCase()+'/'+dest.c.toLowerCase()+'/'+dates+'/?adultsv2='+encodeURIComponent(d.adults)+'&cabinclass='+encodeURIComponent(d.cabin)+'&currency=KRW&locale=ko-KR';
+  $("#flightSearchResults").innerHTML='<p><b>'+esc(origin.city||origin.n)+' ('+origin.c+') → '+esc(dest.city||dest.n)+' ('+dest.c+')</b></p><div class="quick"><a class="search-link" target="_blank" rel="noopener" href="'+google+'">Google Flights 실시간 가격 ↗</a><a class="search-link" target="_blank" rel="noopener" href="'+sky+'">Skyscanner 가격 비교 ↗</a><a class="search-link" target="_blank" rel="noopener" href="https://flive.app/">FLIVE 주말 특가 ↗</a></div><small>전 세계 정기 여객 공항 목록에서 검색합니다. 가격은 각 판매처의 최신 검색 결과이며 수시로 변동됩니다.</small>';
  });
  $("#staySearchForm")?.addEventListener("submit",e=>{
   e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
@@ -95,6 +114,7 @@ function bindForms(){
   $("#staySearchResults").innerHTML='<p>입력한 조건으로 아래 예약 사이트에서 객실 가격을 확인하세요.</p><div class="quick"><a class="search-link" target="_blank" rel="noopener" href="'+booking+'">Booking.com 가격 보기 ↗</a><a class="search-link" target="_blank" rel="noopener" href="'+trip+'">Trip.com 가격 보기 ↗</a><a class="search-link" target="_blank" rel="noopener" href="'+agoda+'">Agoda 가격 보기 ↗</a></div><small>사이트별 검색 URL 형식이 달라 조건이 일부 반영되지 않을 수 있습니다. 검색 결과에서 인원·객실·날짜를 확인하세요.</small>';
  });
 
+ loadAirportDirectory();
  const bind=(id,arr,keys)=>{const f=$("#"+id);if(!f)return;f.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));arr.push(d);save();render();};};
  bind("planForm",state.plans);bind("expenseForm",state.expenses);bind("priceForm",state.prices);bind("dealForm",state.deals);
  $("#mileForm")?.addEventListener("submit",e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const n=Math.floor(Number(d.spend)/1000*Number(d.rate));$("#mileResult").innerHTML='<h2>예상 적립: '+Math.min(n,Number(d.cap)||n).toLocaleString()+' 마일</h2>';});
