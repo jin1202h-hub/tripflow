@@ -24,7 +24,7 @@ jobs:
           node --check app.js
           node --check globe.js
           node --check --input-type=module < firebase-client.js
-          node -e "const a=JSON.parse(require('fs').readFileSync('airports.json','utf8')); if(a.length < 4000) process.exit(1); console.log('Validated airport records:', a.length)"
+          node -e "const a=JSON.parse(require('fs').readFileSync('airports.json','utf8')); const valid=x=>/^[A-Z0-9]{3}$/.test(x.c)&&Number.isFinite(x.lat)&&Number.isFinite(x.lng)&&Math.abs(x.lat)<=90&&Math.abs(x.lng)<=180; if(a.length<4000||a.some(x=>!valid(x))||new Set(a.map(x=>x.c)).size!==a.length) process.exit(1); console.log('Validated unique airport records:',a.length)"
           test -s index.html
           test -s styles.css
           test -s firebase-config.js
@@ -34,6 +34,7 @@ jobs:
           const html = fs.readFileSync('index.html', 'utf8');
           const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
             .filter(([, attrs, body]) => !/\bsrc\s*=/.test(attrs) && body.trim());
+          if (scripts.length < 3) throw new Error('Expected three inline scripts; found ' + scripts.length);
           scripts.forEach(([, , body], i) => {
             const file = `/tmp/tripflow-inline-${i}.js`;
             fs.writeFileSync(file, body);
