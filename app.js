@@ -198,10 +198,8 @@ $("#cardMilesForm")?.addEventListener("submit",e=>{
   if(d.card==="first2"){base=1;air=5;over=3;hotel=3;airCap=50000;overCap=6000;hotelCap=6000;annualBonus=Number(d.annualSpend||0)>=(d.firstYear==="yes"?1000000:36000000)?30000:0;}
   else if(d.card==="060"){base=1;air=2;over=2;hotel=0;airCap=20000;overCap=4000;annualBonus=Number(d.annualSpend||0)>=(d.firstYear==="yes"?1000000:6000000)?1000:0;}
   const baseMiles=Math.floor(Number(d.domestic||0)/1000)*base;
-  const airlineRaw=Math.floor(Number(d.airline||0)/1000)*air;
-  const overseasRaw=Math.floor(Number(d.overseas||0)/1000)*over;
-  const hotelRaw=Math.floor(Number(d.premiumSpend||0)/1000)*hotel;
-  const airlineMiles=Math.min(airlineRaw,airCap),overseasMiles=Math.min(overseasRaw,overCap),hotelMiles=Math.min(hotelRaw,hotelCap);
+  const cappedMiles=(spend,rate,cap)=>{const amount=Number(spend||0);if(!rate)return 0;if(!Number.isFinite(cap))return Math.floor(amount/1000)*rate;const capSpend=cap*1000/rate;return Math.floor(Math.min(amount,capSpend)/1000)*rate+Math.floor(Math.max(0,amount-capSpend)/1000);};
+  const airlineMiles=cappedMiles(d.airline,air,airCap),overseasMiles=cappedMiles(d.overseas,over,overCap),hotelMiles=cappedMiles(d.premiumSpend,hotel,hotelCap);
   const total=eligible?baseMiles+airlineMiles+overseasMiles+hotelMiles+annualBonus:0;
   $("#cardMilesResult").innerHTML="<h2>예상 적립: "+total.toLocaleString("ko-KR")+" 마일</h2><p>국내 기본 "+baseMiles.toLocaleString()+" · 대한항공 직판 "+airlineMiles.toLocaleString()+" · 해외 "+overseasMiles.toLocaleString()+" · 특급호텔 등 "+hotelMiles.toLocaleString()+" · 연간 보너스 "+annualBonus.toLocaleString()+"</p>"+(eligible?"":"<p>전월 실적 조건 미충족으로 적립을 0으로 계산했습니다.</p>")+"<small>공개된 대표 적립 조건을 단순화한 예상치입니다. 실제 적립은 카드사 매출 분류, 제외 항목 및 잔여 한도에 따라 달라집니다.</small>";
 });
