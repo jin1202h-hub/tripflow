@@ -252,3 +252,17 @@ body.modal-open{overflow:hidden}
     padding:0 34px;
   }
 }
+
+
+/* Category-separated expenses grouped under one trip schedule */
+.category-expense-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.category-expense-form{border:1px solid var(--line,#30413f);border-radius:14px;padding:16px;background:rgba(255,255,255,.025);display:grid;gap:10px}
+.category-expense-form h4{margin:0 0 4px;font-size:1rem}
+.category-expense-form label{display:grid;gap:6px;font-size:.88rem;color:var(--muted,#a8b8b2)}
+.category-expense-form input,.category-expense-form select{width:100%;min-width:0}
+.trip-expense-group{border:1px solid var(--line,#30413f);border-radius:14px;padding:16px;margin:12px 0}
+.trip-expense-group>header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.trip-expense-group h4{margin:0 0 4px}
+.trip-expense-group>header>strong{font-size:1.3rem}
+.trip-expense-group .records{margin-top:12px}
+@media(max-width:760px){.category-expense-grid{grid-template-columns:1fr}.category-expense-form{padding:13px}.trip-expense-group{padding:12px}}
