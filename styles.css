@@ -170,3 +170,5 @@ body{background:#090e14;color:#e5edf4}
 body.modal-open{overflow:hidden}
 @media(max-width:800px){.world-layout{grid-template-columns:1fr}.globe-frame,#tripflowGlobe{min-height:330px;height:330px}.world-account-dashboard{align-items:flex-start;flex-direction:column}.world-head{align-items:flex-start;flex-direction:column}.world-time{white-space:normal}}
 @media(max-width:520px){.world-explorer{padding:14px}.airport-matches{grid-template-columns:1fr}.budget-summary{grid-template-columns:1fr}.budget-category-list>div{grid-template-columns:75px 1fr}.budget-category-list i{grid-column:1/-1}.provider-modal{padding:0}.provider-window{width:100vw;height:100dvh;border-radius:0}}
+
+.swap-airports{justify-self:start;border:1px solid #405362;border-radius:8px;padding:9px 13px;background:#172633;color:#dce7ef;font:inherit;font-size:12px;cursor:pointer}.search-form label{min-width:0}.search-form input,.search-form select{box-sizing:border-box}.search-results{background:#14212b;color:#d7e3eb;border:1px solid #293b49}.search-results small{color:#a9b8c4}.search-link{background:#c4a36f;color:#111820}
