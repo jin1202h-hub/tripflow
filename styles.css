@@ -279,3 +279,13 @@ body.modal-open{overflow:hidden}
 .globe-flight-controls button.active{background:rgba(255,255,255,.22)}
 .globe-flight-controls p{width:100%;margin:0;color:#aab8b4;font-size:.75rem}
 @media(max-width:760px){.budget-category-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}.globe-flight-controls{bottom:8px;padding:9px;gap:6px}.globe-flight-controls button,.globe-flight-controls select{padding:8px 10px;font-size:.78rem}}
+
+/* Multi-city flight search and promotion dashboard */
+.flight-mode-tabs{display:flex;gap:8px;margin:10px 0 16px}.flight-mode-tabs button{border:1px solid var(--line,#334);border-radius:24px;padding:10px 18px;background:transparent;color:inherit}.flight-mode-tabs button.active{background:var(--accent,#c8b17d);color:#17211f}
+.multi-leg-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px;border:1px solid var(--line,#334);border-radius:14px}.multi-leg-result{display:grid;gap:7px;padding:14px;margin:10px 0;border:1px solid var(--line,#334);border-radius:14px}
+.expense-pie-wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:14px 0}.expense-pie{width:190px;height:190px;border-radius:50%;position:relative;flex:none}.expense-pie:after{content:"";position:absolute;inset:27%;background:var(--card,#111820);border-radius:50%;border:1px solid var(--line,#334)}
+.expense-pie-legend{display:grid;gap:9px;min-width:210px;flex:1}.expense-pie-legend>div{display:grid;grid-template-columns:12px 1fr auto auto;gap:9px;align-items:center}.expense-pie-legend i{width:10px;height:10px;border-radius:50%}.expense-pie-legend small{color:var(--muted,#aab)}
+.promo-site-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.promo-site-card{border:1px solid var(--line,#334);border-radius:15px;padding:15px;display:grid;gap:7px;background:rgba(255,255,255,.035)}.promo-site-card h4{margin:0}.promo-site-card strong{font-size:1.35rem}.promo-site-card small{color:var(--muted,#aab)}
+.promo-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--line,#334)}.promo-row h4,.promo-row p{margin:5px 0}
+:root{--pie-0:#d9b66f;--pie-1:#6fb8a2;--pie-2:#7198d2;--pie-3:#c77d79;--pie-4:#9c83c9;--pie-5:#d28e55;--pie-6:#7fae79;--pie-7:#5eabbc;--pie-8:#ba9b70;--pie-9:#9aa4b0}
+@media(max-width:700px){.multi-leg-fields{grid-template-columns:1fr}.expense-pie-wrap{justify-content:center}.expense-pie{width:160px;height:160px}.promo-site-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.promo-row{align-items:flex-start;flex-direction:column}}
