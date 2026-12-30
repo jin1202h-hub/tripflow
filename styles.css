@@ -14,3 +14,58 @@
 @media(max-width:600px){.intro-copy h1{font-size:48px}.intro-bottom{gap:15px}.intro-progress{width:55vw}}
 
 .search-form{margin-top:18px}.search-form select{width:100%;border:1px solid #dfe7df;border-radius:7px;padding:12px;font:inherit;font-size:13px;background:#fbfcfb;color:#34483c}.search-results{margin-top:18px;padding:16px;background:#f5f8f4;border-radius:10px;color:#536b5b}.search-results p{margin:0 0 12px}.search-results .quick{margin-bottom:10px}.search-link{display:inline-block;padding:10px 13px;border-radius:8px;background:#1b493b;color:white;text-decoration:none;font-size:12px;font-weight:700}.search-results small{display:block;line-height:1.6;color:#7b887e}
+
+/* Weekend-discovery home inspired by editorial travel search layouts */
+.app-shell.home-mode .sidebar{display:none}
+.app-shell.home-mode .main-content{margin:0 auto;max-width:1240px;padding:0 34px}
+.app-shell.home-mode .topbar{height:66px}
+.app-shell.home-mode .breadcrumb{font-weight:800;letter-spacing:1.4px;color:#203d32}
+.app-shell.home-mode .integration-banner{max-width:100%;margin-top:14px}
+.app-shell.home-mode .page-root{padding-top:12px}
+.app-shell.home-mode .page-heading{display:none}
+.flive-home{max-width:1160px;margin:0 auto;color:#213a30}
+.flive-topline{display:flex;justify-content:space-between;padding:24px 0 18px;border-bottom:1px solid #e7ece6;font-size:9px;letter-spacing:2px;color:#87958b;font-weight:800}
+.flive-hero{padding:64px 0 48px;text-align:center}
+.flive-hero>.eyebrow{color:#6b8875}
+.flive-hero h1{font-size:clamp(42px,6vw,72px);line-height:1.17;letter-spacing:-.065em;margin:18px 0 15px;font-weight:800}
+.flive-hero h1 em{font-style:normal;color:#668b71}
+.flive-sub{color:#7c8a80;font-size:15px;margin:0 0 30px}
+.leave-panel{max-width:880px;margin:0 auto;background:#fff;border:1px solid #e5ebe4;border-radius:15px;padding:17px;display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end;text-align:left;box-shadow:0 10px 35px #263d2b0a}
+.leave-panel label{font-size:10px;font-weight:700;color:#728176;display:grid;gap:8px}
+.leave-panel input,.leave-panel select{width:100%;min-width:0;border:1px solid #e4eae3;border-radius:8px;padding:12px;background:#fbfcfa;color:#344b3d;font:inherit;font-size:12px}
+.leave-panel .primary{margin:0;white-space:nowrap;height:41px}
+.destination-heading{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:16px 0 20px}
+.destination-heading h2{font-size:27px;letter-spacing:-1px;margin:7px 0}
+.destination-heading p:last-child{font-size:12px;color:#849087;margin:0}
+.destination-filters{display:flex;gap:6px;flex-wrap:wrap}
+.destination-filters .region-filter{border:1px solid #e2e9e1;background:white;border-radius:30px;padding:9px 15px;font-size:11px;color:#66766b}
+.destination-filters .region-filter.active{background:#1b493b;color:white;border-color:#1b493b}
+.destination-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.destination-card{min-height:116px;background:white;border:1px solid #e8ede7;border-radius:12px;padding:18px 20px;display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:14px;transition:transform .18s,border-color .18s}
+.destination-card:hover{transform:translateY(-2px);border-color:#b9cbbb}
+.destination-card[hidden]{display:none}
+.destination-number{font-size:11px;color:#a0ada2;font-weight:700;align-self:start;padding-top:3px}
+.destination-info>span{font-size:10px;color:#87948a}
+.destination-info h3{font-size:21px;margin:5px 0;color:#284638}
+.destination-info small{font-size:10px;color:#9aa49c}
+.destination-card>a{font-size:11px;color:#345d43;text-decoration:none;border-bottom:1px solid #a8c0aa;padding:8px 0;white-space:nowrap}
+.flive-note{display:flex;gap:18px;align-items:center;border-top:1px solid #e8ede7;border-bottom:1px solid #e8ede7;padding:18px 0;margin:32px 0;color:#89958b}
+.flive-note span{font-size:10px;font-weight:800;letter-spacing:2px;color:#496b54}
+.flive-note p{font-size:11px;margin:0}
+.flive-stats{margin-top:20px}
+@media(max-width:760px){
+ .app-shell.home-mode .main-content{padding:0 16px}
+ .flive-hero{padding:44px 0 34px}
+ .leave-panel{grid-template-columns:1fr 1fr}
+ .leave-panel .primary{width:100%}
+ .destination-heading{align-items:start;flex-direction:column}
+ .destination-grid{grid-template-columns:1fr}
+ .destination-card{padding:15px;grid-template-columns:25px 1fr auto}
+}
+@media(max-width:480px){
+ .flive-topline{font-size:8px;letter-spacing:1px}
+ .flive-hero h1{font-size:43px}
+ .leave-panel{grid-template-columns:1fr}
+ .destination-card>a{font-size:10px}
+ .flive-note{align-items:start;flex-direction:column;gap:7px}
+}
