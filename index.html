@@ -71,6 +71,29 @@
   <div class="provider-modal" id="providerModal" role="dialog" aria-modal="true" aria-label="예약 사이트 미리보기"><div class="provider-window"><header><strong>TRIPFLOW · 외부 예약 사이트</strong><div><a data-provider-open href="#" target="_blank" rel="noopener">새 창에서 열기 ↗</a><button type="button" data-provider-close aria-label="닫기">×</button></div></header><iframe title="외부 항공권 및 숙소 검색" src="about:blank" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><p>예약 사이트의 보안 설정에 따라 미리보기가 차단될 수 있습니다. 이 경우 ‘새 창에서 열기’를 이용하세요.</p></div></div>
   <script src="https://unpkg.com/three"></script>
   <script src="https://unpkg.com/globe.gl"></script>
+  <script>
+  (function(){
+    const screen=document.getElementById("introScreen");
+    const skip=document.getElementById("skipIntro");
+    const start=document.getElementById("startTrip");
+    if(!screen||!skip)return;
+    let current=0,clock=null,closed=false;
+    const slides=[
+      ["TRAVEL STARTS HERE","여행의 시작,<br>더 간결하게.","항공권부터 일정과 예산까지<br>여행의 모든 흐름을 한 곳에서."],
+      ["COMPARE WITH CLARITY","비교는 한 곳에서.","공식 예약처를 확인하고<br>여행 선택을 더 쉽게 정리하세요."],
+      ["PLAN YOUR WAY","나만의 여행을 설계하다.","일정과 경비를 기록하고<br>여행의 계획을 차근차근 완성하세요."],
+      ["KEEP EVERY MOMENT IN FLOW","이제, 여행을 시작할 시간.","TRIPFLOW와 함께<br>당신의 다음 여정을 준비하세요."]
+    ];
+    const finish=()=>{if(closed)return;closed=true;if(clock)clearInterval(clock);screen.classList.add("is-hidden");screen.setAttribute("aria-hidden","true");};
+    const show=()=>{const x=slides[current];document.getElementById("introKicker").textContent=x[0];document.getElementById("introTitle").innerHTML=x[1];document.getElementById("introDesc").innerHTML=x[2];document.getElementById("introProgress").style.width=((current+1)*25)+"%";document.getElementById("introCount").textContent=String(current+1).padStart(2,"0")+" / 04";if(start)start.hidden=current!==3;};
+    skip.disabled=false;skip.removeAttribute("disabled");skip.style.cssText+=";display:inline-flex!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;position:relative;z-index:50;touch-action:manipulation";
+    skip.addEventListener("click",finish);skip.addEventListener("touchend",e=>{e.preventDefault();finish();},{passive:false});
+    if(start){start.addEventListener("click",finish);start.addEventListener("touchend",e=>{e.preventDefault();finish();},{passive:false});}
+    screen.addEventListener("click",e=>{if(e.target===screen)finish();});
+    show();clock=setInterval(()=>{if(current<3){current++;show();}else finish();},3500);
+    window.tripflowCloseIntro=finish;
+  })();
+  </script>
   <script src="app.js"></script>
   <script src="globe.js"></script>
   <script type="module" src="firebase-client.js"></script>
