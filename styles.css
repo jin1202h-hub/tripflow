@@ -229,3 +229,16 @@ body.modal-open{overflow:hidden}
 .intro-actions button{min-height:46px;min-width:104px;display:inline-flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:manipulation;opacity:1;visibility:visible}
 #skipIntro{background:#f4f5ed!important;color:#173d36!important;border:1px solid #f4f5ed!important;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.16)}
 .intro-screen.is-hidden{pointer-events:none}
+
+/* Mobile navigation must remain accessible on the redesigned home page */
+@media(max-width:900px){
+  .app-shell.home-mode .sidebar.open{
+    display:flex;
+    position:fixed;
+    inset:0 auto 0 0;
+    width:min(290px,84vw);
+    transform:translateX(0);
+    z-index:40;
+    box-shadow:18px 0 50px rgba(0,0,0,.4);
+  }
+}
