@@ -1,0 +1,41 @@
+const $=s=>document.querySelector(s);
+const names={home:"홈",flights:"항공권",stays:"숙소",tours:"투어 · 티켓",deals:"프로모션",assistant:"여행 상담",itinerary:"여행 일정",budget:"경비 관리",prices:"가격 비교 그래프",miles:"마일리지 계산기",report:"여행 리포트",settings:"연동 설정"};
+const key="tripflow-v1";
+let state=JSON.parse(localStorage.getItem(key)||'{"plans":[],"expenses":[],"prices":[],"deals":[],"miles":[]}');
+let page="home";
+function save(){localStorage.setItem(key,JSON.stringify(state));}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function field(label,name,type="text",placeholder=""){return '<label>'+label+'<input name="'+name+'" type="'+type+'" placeholder="'+placeholder+'" required></label>';}
+function card(title,body){return '<article class="card"><h3>'+title+'</h3>'+body+'</article>';}
+function render(){
+ $("#currentSection").textContent=names[page];document.querySelectorAll(".nav-item[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ const root=$("#pageRoot");let html='<div class="page-heading"><div><p class="eyebrow">YOUR TRAVEL WORKSPACE</p><h1>'+names[page]+'</h1><p>여행 준비부터 기록까지, TRIPFLOW에서 관리하세요.</p></div></div>';
+ if(page==="home"){html+='<div class="hero"><div><span class="eyebrow">PLAN BETTER, TRAVEL MORE</span><h2>여행의 모든 흐름을<br>한 곳에서 관리하세요.</h2><p>일정과 예산을 정리하고, 공식 예약처를 비교해 보세요.</p><button class="primary" data-go="itinerary">여행 일정 만들기</button></div><div class="hero-art">✈</div></div><div class="grid three">'+card("여행 일정",'<strong class="metric">'+state.plans.length+'</strong><p>등록된 일정</p>')+card("경비 기록",'<strong class="metric">'+state.expenses.length+'</strong><p>등록된 지출</p>')+card("가격 메모",'<strong class="metric">'+state.prices.length+'</strong><p>직접 기록한 가격</p>')+'</div><div class="grid two">'+card("빠른 이동",'<div class="quick">'+Object.keys(names).filter(x=>!["home","settings"].includes(x)).map(x=>'<button data-go="'+x+'">'+names[x]+' →</button>').join("")+'</div>')+card("이용 안내",'<p>가격·프로모션은 공급사 연동 전까지 실시간으로 제공되지 않습니다. 실제 예약 전 공식 판매처에서 조건과 금액을 확인하세요.</p>')+'</div>';}
+ if(page==="flights"||page==="stays"||page==="tours"){let items=page==="flights"?[["대한항공","https://www.koreanair.com/"],["아시아나항공","https://flyasiana.com/"],["제주항공","https://www.jejuair.net/"],["Google Flights","https://www.google.com/travel/flights"],["Skyscanner","https://www.skyscanner.co.kr/"]]:page==="stays"?[["호텔스닷컴","https://kr.hotels.com/"],["트립닷컴","https://kr.trip.com/"],["메리어트","https://www.marriott.com/"],["아고다","https://www.agoda.com/"]]:[["마이리얼트립","https://www.myrealtrip.com/"],["클룩","https://www.klook.com/ko/"],["GetYourGuide","https://www.getyourguide.com/"]];html+=card("공식 검색·예약처",'<p class="muted">아래 사이트에서 최신 조건과 최종 결제 금액을 확인하세요.</p><div class="link-list">'+items.map(i=>'<a target="_blank" rel="noopener" href="'+i[1]+'"><b>'+i[0]+'</b><span>공식 사이트 열기 ↗</span></a>').join("")+'</div>');}
+ if(page==="itinerary"){html+=card("일정 추가",'<form id="planForm" class="form-grid">'+field("날짜","date","date")+field("시간","time","time")+field("장소 / 활동","place")+field("메모","note")+'<button class="primary">일정 저장</button></form>')+card("내 일정",list(state.plans,"plan"));}
+ if(page==="budget"){html+=card("지출 기록",'<form id="expenseForm" class="form-grid">'+field("날짜","date","date")+field("항목","item")+field("금액 (원)","amount","number")+field("분류","category")+'<button class="primary">지출 저장</button></form>')+card("지출 내역",'<h2>'+won(state.expenses.reduce((a,x)=>a+Number(x.amount||0),0))+'</h2>'+list(state.expenses,"expense"));}
+ if(page==="prices"){html+=card("가격 직접 기록",'<p class="muted">직접 확인한 금액만 저장합니다. 자동 실시간 가격이 아닙니다.</p><form id="priceForm" class="form-grid">'+field("날짜","date","date")+field("상품 / 구간","item")+field("가격 (원)","amount","number")+'<button class="primary">가격 저장</button></form>')+card("기록 그래프",'<div class="bars">'+state.prices.map(x=>'<div><span>'+esc(x.date)+' · '+esc(x.item)+'</span><b style="height:'+Math.max(8,Math.min(180,Number(x.amount)/10000))+'px"></b><small>'+won(x.amount)+'</small></div>').join("")+'</div>');}
+ if(page==="deals"){html+=card("프로모션 메모",'<p>현재 자동 수집은 연결되지 않았습니다. 확인한 공식 프로모션을 직접 저장하세요.</p><form id="dealForm" class="form-grid">'+field("이름","name")+field("공식 링크","url","url")+field("종료일","until","date")+'<button class="primary">프로모션 저장</button></form>')+card("저장한 프로모션",list(state.deals,"deal"));}
+ if(page==="assistant"){html+=card("여행 계획 도우미",'<p>외부 AI API를 사용하지 않는 간단한 체크 도우미입니다. 목적지, 기간, 인원과 예산을 입력하면 준비 항목을 정리합니다.</p><form id="assistForm" class="form-grid">'+field("여행지","destination")+field("기간 (일)","days","number")+field("인원","people","number")+field("총 예산 (원)","budget","number")+'<button class="primary">준비 항목 만들기</button></form><div id="assistResult"></div>');}
+ if(page==="miles"){html+=card("대한항공 마일리지 계산",'<p class="muted">카드사·상품별 적립률과 한도는 직접 확인해 입력하세요. 카드 번호 등 민감한 정보는 입력하지 마세요.</p><form id="mileForm" class="form-grid">'+field("카드명","card")+field("월 사용액 (원)","spend","number")+field("적립률 (마일/1,000원)","rate","number")+field("월 적립 한도 (마일, 선택)","cap","number")+'<button class="primary">계산</button></form><div id="mileResult"></div>');}
+ if(page==="report"){html+=card("여행 리포트",'<p>일정 '+state.plans.length+'개 · 지출 '+state.expenses.length+'건 · 가격 메모 '+state.prices.length+'건</p><button class="primary" id="print">인쇄 / PDF 저장</button> <button id="export">데이터 백업</button> <label class="file-label">백업 복원<input id="import" type="file" accept="application/json"></label>');}
+ if(page==="settings"){html+=card("계정 및 데이터",'<p>현재 브라우저 로컬 저장 모드입니다. Google 로그인과 기기 간 동기화는 Firebase 프로젝트 설정 후 활성화됩니다.</p><p>Firebase Spark 무료 플랜만 사용하며 유료 전환은 하지 않습니다.</p><button id="export">데이터 백업</button>');}
+ root.innerHTML=html;
+ root.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+ bindForms();
+}
+function won(n){return Number(n||0).toLocaleString("ko-KR")+"원";}
+function list(arr,type){return arr.length?'<ul class="records">'+arr.map((x,i)=>'<li><span><b>'+esc(x.place||x.item||x.name||x.card||"기록")+'</b><small>'+esc(x.date||x.until||"")+' '+(x.amount?won(x.amount):"")+'</small></span><button data-del="'+type+'" data-i="'+i+'">삭제</button></li>').join("")+'</ul>':'<p class="muted">아직 기록이 없습니다.</p>';}
+function bindForms(){
+ const bind=(id,arr,keys)=>{const f=$("#"+id);if(!f)return;f.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));arr.push(d);save();render();};};
+ bind("planForm",state.plans);bind("expenseForm",state.expenses);bind("priceForm",state.prices);bind("dealForm",state.deals);
+ $("#mileForm")?.addEventListener("submit",e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const n=Math.floor(Number(d.spend)/1000*Number(d.rate));$("#mileResult").innerHTML='<h2>예상 적립: '+Math.min(n,Number(d.cap)||n).toLocaleString()+' 마일</h2>';});
+ $("#assistForm")?.addEventListener("submit",e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));$("#assistResult").innerHTML='<h3>'+esc(d.destination)+' 여행 준비 체크리스트</h3><ul><li>항공권 및 숙소 공식 예약 조건 확인</li><li>여행 기간 '+esc(d.days)+'일 기준 일정 구성</li><li>인원 '+esc(d.people)+'명 기준 예산 분배</li><li>여권·여행자 보험·현지 교통 확인</li><li>예약 취소 및 환불 규정 확인</li></ul>';});
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const a={plan:state.plans,expense:state.expenses,deal:state.deals}[b.dataset.del];a.splice(Number(b.dataset.i),1);save();render();});
+ $("#print")?.addEventListener("click",()=>print());$("#export")?.addEventListener("click",exportData);
+ $("#import")?.addEventListener("change",async e=>{try{state=JSON.parse(await e.target.files[0].text());save();render();}catch{alert("백업 파일을 읽을 수 없습니다.");}});
+}
+function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="tripflow-backup.json";a.click();URL.revokeObjectURL(a.href);}
+function go(p){page=p;render();$("#sidebar").classList.remove("open");}
+document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>go(b.dataset.page));
+$("#mobileMenu").onclick=()=>$("#sidebar").classList.toggle("open");$("#dismissBanner").onclick=()=>$("#integrationBanner").remove();render();
