@@ -69,3 +69,5 @@
  .destination-card>a{font-size:10px}
  .flive-note{align-items:start;flex-direction:column;gap:7px}
 }
+
+.home-account{display:flex;justify-content:space-between;align-items:center;gap:20px;background:#fff;border:1px solid #e5ebe4;border-radius:14px;padding:18px 22px;margin:18px 0 0}.home-account h2{font-size:17px;margin:7px 0;color:#254535}.home-account p{font-size:12px;color:#7b897e;margin:0}.home-account .quick{flex-shrink:0}.manual-task-form{display:flex;gap:10px;margin:14px 0}.manual-task-form input{flex:1;min-width:0;border:1px solid #dfe7df;border-radius:8px;padding:12px;font:inherit}.manual-task-list{display:grid;gap:8px}.manual-task-list label{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #e8eee8;border-radius:8px;font-size:13px}.manual-task-list label span{flex:1}.manual-task-list input{width:17px;height:17px}.manual-task-list button{border:1px solid #e0e7e0;background:#fff;border-radius:6px;padding:6px 9px;color:#66766b}@media(max-width:650px){.home-account{align-items:flex-start;flex-direction:column}.manual-task-form{flex-direction:column}}
