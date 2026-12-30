@@ -49,7 +49,7 @@ function render(){
  } else { $("#appShell")?.classList.remove("home-mode"); }
  if(page==="flights"){
  html+=card("항공권 실시간 검색",'<p class="muted">검색 조건을 입력하면 항공권 판매처의 현재 검색 결과로 이동합니다. 가격은 판매처에서 실시간으로 확인하세요.</p><form id="flightSearchForm" class="form-grid search-form"><label>출발 공항 / 지역<input name="origin" id="flightOrigin" list="airportOptions" value="Seoul Incheon International Airport (ICN) · Seoul, KR" placeholder="도시·공항명·IATA 코드 검색" autocomplete="off" required></label><label>도착 공항 / 지역<input name="destination" id="flightDestination" list="airportOptions" placeholder="도시·공항명·IATA 코드 검색" autocomplete="off" required></label><button class="swap-airports" id="swapAirports" type="button">⇄ 출발지와 도착지 바꾸기</button><datalist id="airportOptions"></datalist><label>가는 날<input name="depart" type="date" required></label><label>오는 날 (편도는 비워두기)<input name="return" type="date"></label><label>인원<input name="adults" type="number" min="1" max="9" value="1" required></label><label>좌석 등급<select name="cabin"><option value="economy">일반석</option><option value="premium_economy">프리미엄 일반석</option><option value="business">비즈니스</option><option value="first">일등석</option></select></label><button class="primary" type="submit">항공권 가격 검색 ↗</button></form><div id="flightSearchResults" class="search-results"></div>');
- let items=[["대한항공","https://www.koreanair.com/"],["아시아나항공","https://flyasiana.com/"],["제주항공","https://www.jejuair.net/"],["Google Flights","https://www.google.com/travel/flights"],["Skyscanner","https://www.skyscanner.co.kr/"]];
+ let items=[["대한항공","https://www.koreanair.com/"],["아시아나항공","https://flyasiana.com/"],["제주항공","https://www.jejuair.net/"],["Skyscanner","https://www.skyscanner.co.kr/"],["FLIVE","https://flive.app/"]];
  html+=card("항공사·비교 사이트",'<div class="link-list">'+items.map(i=>'<a target="_blank" rel="noopener" href="'+i[1]+'"><b>'+i[0]+'</b><span>공식 사이트 열기 ↗</span></a>').join("")+'</div>');
 }
 if(page==="stays"){
@@ -92,10 +92,10 @@ if(page==="tours"){let items=[["마이리얼트립","https://www.myrealtrip.com/
  root.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
  bindForms();
 }
-const KOREAN_PLACE_ALIASES={"인천":["ICN"],"인천공항":["ICN"],"김포":["GMP"],"김해":["PUS"],"부산":["PUS"],"제주":["CJU"],"대구":["TAE"],"청주":["CJJ"],"도쿄":["HND","NRT"],"나리타":["NRT"],"하네다":["HND"],"오사카":["KIX","ITM"],"간사이":["KIX"],"교토":["KIX"],"후쿠오카":["FUK"],"삿포로":["CTS"],"나고야":["NGO"],"오키나와":["OKA"],"타이베이":["TPE"],"대만":["TPE"],"가오슝":["KHH"],"홍콩":["HKG"],"마카오":["MFM"],"상하이":["PVG","SHA"],"베이징":["PEK","PKX"],"칭다오":["TAO"],"하노이":["HAN"],"호치민":["SGN"],"다낭":["DAD"],"나트랑":["CXR"],"방콕":["BKK","DMK"],"푸껫":["HKT"],"싱가포르":["SIN"],"쿠알라룸푸르":["KUL"],"발리":["DPS"],"마닐라":["MNL"],"세부":["CEB"],"뉴욕":["JFK","EWR","LGA"],"로스앤젤레스":["LAX"],"샌프란시스코":["SFO"],"시애틀":["SEA"],"밴쿠버":["YVR"],"토론토":["YYZ"],"런던":["LHR","LGW"],"파리":["CDG","ORY"],"로마":["FCO"],"프랑크푸르트":["FRA"],"암스테르담":["AMS"],"두바이":["DXB"],"시드니":["SYD"],"멜버른":["MEL"]};
+const KOREAN_PLACE_ALIASES={"인천":["ICN"],"인천공항":["ICN"],"서울":["ICN","GMP"],"서울공항":["ICN","GMP"],"김포공항":["GMP"],"김포":["GMP"],"김해":["PUS"],"부산":["PUS"],"제주":["CJU"],"대구":["TAE"],"청주":["CJJ"],"도쿄":["HND","NRT"],"나리타":["NRT"],"하네다":["HND"],"오사카":["KIX","ITM"],"간사이":["KIX"],"교토":["KIX"],"후쿠오카":["FUK"],"삿포로":["CTS"],"나고야":["NGO"],"오키나와":["OKA"],"타이베이":["TPE"],"대만":["TPE"],"가오슝":["KHH"],"홍콩":["HKG"],"마카오":["MFM"],"상하이":["PVG","SHA"],"베이징":["PEK","PKX"],"칭다오":["TAO"],"하노이":["HAN"],"호치민":["SGN"],"다낭":["DAD"],"나트랑":["CXR"],"방콕":["BKK","DMK"],"푸껫":["HKT"],"싱가포르":["SIN"],"쿠알라룸푸르":["KUL"],"발리":["DPS"],"마닐라":["MNL"],"세부":["CEB"],"뉴욕":["JFK","EWR","LGA"],"로스앤젤레스":["LAX"],"샌프란시스코":["SFO"],"시애틀":["SEA"],"밴쿠버":["YVR"],"토론토":["YYZ"],"런던":["LHR","LGW"],"파리":["CDG","ORY"],"로마":["FCO"],"프랑크푸르트":["FRA"],"암스테르담":["AMS"],"두바이":["DXB"],"시드니":["SYD"],"멜버른":["MEL"]};
 const KOREAN_STAY_NAMES={"도쿄":"Tokyo","오사카":"Osaka","교토":"Kyoto","후쿠오카":"Fukuoka","삿포로":"Sapporo","나고야":"Nagoya","오키나와":"Okinawa","타이베이":"Taipei","가오슝":"Kaohsiung","홍콩":"Hong Kong","상하이":"Shanghai","베이징":"Beijing","칭다오":"Qingdao","하노이":"Hanoi","호치민":"Ho Chi Minh City","다낭":"Da Nang","나트랑":"Nha Trang","방콕":"Bangkok","푸껫":"Phuket","싱가포르":"Singapore","쿠알라룸푸르":"Kuala Lumpur","발리":"Bali","마닐라":"Manila","세부":"Cebu","뉴욕":"New York","로스앤젤레스":"Los Angeles","샌프란시스코":"San Francisco","시애틀":"Seattle","밴쿠버":"Vancouver","토론토":"Toronto","런던":"London","파리":"Paris","로마":"Rome","프랑크푸르트":"Frankfurt","암스테르담":"Amsterdam","두바이":"Dubai","시드니":"Sydney","멜버른":"Melbourne","제주":"Jeju","부산":"Busan","서울":"Seoul"};
 KOREAN_STAY_NAMES["김포"]="Gimpo";KOREAN_STAY_NAMES["인천"]="Incheon";KOREAN_STAY_NAMES["타이중"]="Taichung";KOREAN_STAY_NAMES["화롄"]="Hualien";KOREAN_STAY_NAMES["마카오"]="Macau";KOREAN_STAY_NAMES["자카르타"]="Jakarta";KOREAN_STAY_NAMES["호이안"]="Hoi An";KOREAN_STAY_NAMES["푸꾸옥"]="Phu Quoc";KOREAN_STAY_NAMES["치앙마이"]="Chiang Mai";KOREAN_STAY_NAMES["이스탄불"]="Istanbul";KOREAN_STAY_NAMES["취리히"]="Zurich";KOREAN_STAY_NAMES["바르셀로나"]="Barcelona";KOREAN_STAY_NAMES["마드리드"]="Madrid";KOREAN_STAY_NAMES["프라하"]="Prague";KOREAN_STAY_NAMES["비엔나"]="Vienna";KOREAN_STAY_NAMES["시카고"]="Chicago";KOREAN_STAY_NAMES["호놀룰루"]="Honolulu";KOREAN_STAY_NAMES["하코다테"]="Hakodate";KOREAN_STAY_NAMES["히로시마"]="Hiroshima";KOREAN_STAY_NAMES["고베"]="Kobe";KOREAN_STAY_NAMES["요코하마"]="Yokohama";KOREAN_STAY_NAMES["마쓰야마"]="Matsuyama";KOREAN_STAY_NAMES["오타루"]="Otaru";
-function resolveStayPlace(value){const v=String(value||"").trim();return KOREAN_STAY_NAMES[v]||v;}
+function resolveStayPlace(value){const v=String(value||"").trim();if(KOREAN_STAY_NAMES[v])return KOREAN_STAY_NAMES[v];const a=resolveAirport(v);return a?(a.city||a.n):v;}
 let airportDirectory=[];
 async function loadAirportDirectory(){
  const list=$("#airportOptions");const stayList=$("#stayDestinationOptions");if(!list&&!stayList)return;
@@ -108,11 +108,13 @@ async function loadAirportDirectory(){
 }
 function resolveAirport(value){
  const v=String(value||"").trim();if(!v)return null;
+ const compact=v.toLowerCase().replace(/[\s·,._-]+/g,"");
+ const alias=Object.entries(KOREAN_PLACE_ALIASES).find(([k])=>k.toLowerCase().replace(/[\s·,._-]+/g,"")===compact);
  const match=v.match(/\(([A-Z0-9]{3})\)/);
  const code=match?match[1]:(/^[A-Za-z0-9]{3}$/.test(v)?v.toUpperCase():null);
  if(code){const found=airportDirectory.find(a=>a.c===code);if(found)return found;}
  const lower=v.toLowerCase();
- const codes=KOREAN_PLACE_ALIASES[v]||[];const matches=airportDirectory.filter(a=>codes.includes(a.c));
+ const codes=alias?alias[1]:(KOREAN_PLACE_ALIASES[v]||[]);const matches=airportDirectory.filter(a=>codes.includes(a.c));
  if(matches.length)return matches.find(a=>["ICN","NRT","KIX","TPE","BKK","JFK","LHR","CDG"].includes(a.c))||matches[0];
  return airportDirectory.find(a=>a.n.toLowerCase()===lower||(a.city||"").toLowerCase()===lower||a.n.toLowerCase().includes(lower)||(a.city||"").toLowerCase().includes(lower))||null;
 }
@@ -135,10 +137,11 @@ function bindForms(){
   const origin=resolveAirport(d.origin),dest=resolveAirport(d.destination);
   if(!origin||!dest){notify("공항 목록에서 출발지와 도착지를 선택하거나 IATA 코드(예: ICN)를 입력해 주세요.");return;}
   const query='Flights from '+origin.c+' to '+dest.c+' on '+d.depart+(d.return?' returning '+d.return:' one way')+' for '+d.adults+' adults '+d.cabin;
-  const google='https://www.google.com/travel/flights?q='+encodeURIComponent(query);
+
   const dates=d.depart.replaceAll("-","").slice(2)+(d.return?'/'+d.return.replaceAll("-","").slice(2):'');
   const sky='https://www.skyscanner.co.kr/transport/flights/'+origin.c.toLowerCase()+'/'+dest.c.toLowerCase()+'/'+dates+'/?adultsv2='+encodeURIComponent(d.adults)+'&cabinclass='+encodeURIComponent(d.cabin)+'&currency=KRW&locale=ko-KR';
-  $("#flightSearchResults").innerHTML='<p><b>'+esc(origin.city||origin.n)+' ('+origin.c+') → '+esc(dest.city||dest.n)+' ('+dest.c+')</b></p><div class="quick"><a class="search-link" target="_blank" rel="noopener" href="'+google+'">Google Flights 실시간 가격 ↗</a><a class="search-link" target="_blank" rel="noopener" href="'+sky+'">Skyscanner 가격 비교 ↗</a><a class="search-link" target="_blank" rel="noopener" href="https://flive.app/">FLIVE 주말 특가 ↗</a></div><small>전 세계 정기 여객 공항 목록에서 검색합니다. 가격은 각 판매처의 최신 검색 결과이며 수시로 변동됩니다.</small>';
+  const koreanAir='https://www.koreanair.com/booking/search?origin='+encodeURIComponent(origin.c)+'&destination='+encodeURIComponent(dest.c)+'&departure='+encodeURIComponent(d.depart);
+  $("#flightSearchResults").innerHTML='<p><b>'+esc(origin.city||origin.n)+' ('+origin.c+') → '+esc(dest.city||dest.n)+' ('+dest.c+')</b></p><div class="quick"><a class="search-link" target="_blank" rel="noopener" href="'+sky+'">Skyscanner 조건 검색 ↗</a><a class="search-link" target="_blank" rel="noopener" href="https://flive.app/">FLIVE 가격 검색 ↗</a><a class="search-link" target="_blank" rel="noopener" href="'+koreanAir+'">대한항공 검색 ↗</a></div><small>한국어 공항명·도시명·IATA 코드로 검색합니다. 실제 운임은 판매처에서 확인하세요.</small>';
  });
  $("#staySearchForm")?.addEventListener("submit",e=>{
   e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
