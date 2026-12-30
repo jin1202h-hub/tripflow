@@ -7,6 +7,17 @@ let state=readLocal(guestKey);
 let page="home";
 let signedInUser=null;
 let storageKey=guestKey;
+let authReadyPromise=null;
+function waitForAuth(){
+ if(window.TripflowAuth?.signIn)return Promise.resolve(window.TripflowAuth);
+ if(!authReadyPromise)authReadyPromise=new Promise((resolve,reject)=>{
+  const done=()=>{clearTimeout(timer);window.removeEventListener("tripflow-auth-ready",done);window.TripflowAuth?.signIn?resolve(window.TripflowAuth):reject(new Error("인증 모듈을 초기화하지 못했습니다."));};
+  const timer=setTimeout(()=>{window.removeEventListener("tripflow-auth-ready",done);reject(new Error("로그인 서비스 연결 시간이 초과되었습니다. 페이지를 새로고침해 주세요."));},12000);
+  window.addEventListener("tripflow-auth-ready",done,{once:true});
+ });
+ return authReadyPromise;
+}
+async function startLogin(){try{const auth=await waitForAuth();await auth.signIn();}catch(err){notify("로그인 연결 오류: "+(err?.message||"잠시 후 다시 시도해 주세요."));}}
 function save(){
   localStorage.setItem(storageKey,JSON.stringify(state));
   if(signedInUser && window.TripflowCloud?.enabled){
@@ -66,12 +77,12 @@ if(page==="tours"){let items=[["마이리얼트립","https://www.myrealtrip.com/
  root.innerHTML=html;
  updateAccount();
  const signInButton=$("#signInButton"),signOutButton=$("#signOutButton");
- $("#homeSignIn")?.addEventListener("click",async()=>{try{await window.TripflowAuth?.signIn();}catch(err){notify("로그인 실패: "+(err?.message||"Firebase 설정을 확인해 주세요."));}});
+ $("#homeSignIn")?.addEventListener("click",startLogin);
  $("#homeSignOut")?.addEventListener("click",async()=>{try{await window.TripflowAuth?.signOut();}catch(err){notify("로그아웃 실패: "+(err?.message||"다시 시도해 주세요."));}});
  $("#homeAccountSettings")?.addEventListener("click",()=>go("settings"));
  if(signInButton)signInButton.disabled=!!signedInUser;
  if(signOutButton)signOutButton.disabled=!signedInUser;
- signInButton?.addEventListener("click",async()=>{try{await window.TripflowAuth?.signIn();}catch(err){notify("로그인 실패: "+(err?.message||"Firebase 설정을 확인해 주세요."));}});
+ signInButton?.addEventListener("click",startLogin);
  signOutButton?.addEventListener("click",async()=>{try{await window.TripflowAuth?.signOut();}catch(err){notify("로그아웃 실패: "+(err?.message||"다시 시도해 주세요."));}});
  root.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
  bindForms();
