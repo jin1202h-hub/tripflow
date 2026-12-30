@@ -1,64 +1,39 @@
 (function(){
-  const places=[
-    {name:"서울",country:"대한민국",lat:37.5665,lng:126.978,code:"ICN"},
-    {name:"도쿄",country:"일본",lat:35.6762,lng:139.6503,code:"TYO"},
-    {name:"오사카",country:"일본",lat:34.6937,lng:135.5023,code:"KIX"},
-    {name:"타이베이",country:"대만",lat:25.033,lng:121.5654,code:"TPE"},
-    {name:"방콕",country:"태국",lat:13.7563,lng:100.5018,code:"BKK"},
-    {name:"다낭",country:"베트남",lat:16.0544,lng:108.2022,code:"DAD"},
-    {name:"싱가포르",country:"싱가포르",lat:1.3521,lng:103.8198,code:"SIN"},
-    {name:"파리",country:"프랑스",lat:48.8566,lng:2.3522,code:"PAR"},
-    {name:"런던",country:"영국",lat:51.5072,lng:-0.1276,code:"LON"},
-    {name:"뉴욕",country:"미국",lat:40.7128,lng:-74.006,code:"NYC"},
-    {name:"밴쿠버",country:"캐나다",lat:49.2827,lng:-123.1207,code:"YVR"},
-    {name:"시드니",country:"호주",lat:-33.8688,lng:151.2093,code:"SYD"}
-  ];
-  let active=places[1], globeInstance=null;
-  const flightUrl=p=>"https://www.google.com/travel/flights?q="+encodeURIComponent("Flights from Seoul to "+p.name);
-  const stayUrl=p=>"https://www.booking.com/searchresults.ko.html?ss="+encodeURIComponent(p.name);
-  function mount(){
-    const root=document.querySelector("#pageRoot");
-    if(!root || !document.querySelector(".flive-home") || root.querySelector(".world-explorer"))return;
-    const section=document.createElement("section");
-    section.className="world-explorer";
-    section.innerHTML='<div class="world-head"><div><span class="eyebrow">GLOBAL PRICE EXPLORER</span><h2>지구본에서 여행 가격 탐색</h2><p>도시를 선택해 항공권과 숙소 검색으로 이동하세요. 실제 가격은 판매처가 반환한 최신 결과만 표시합니다.</p></div><div class="world-legend"><span class="flight-dot"></span>항공권 검색 <span class="stay-dot"></span>숙소 검색</div></div><div class="world-layout"><div class="globe-frame"><div id="tripflowGlobe" role="img" aria-label="도시를 선택할 수 있는 3D 지구본"></div><div class="globe-hint">드래그하여 회전 · 휠로 확대 · 점을 눌러 도시 선택</div></div><aside class="world-detail"><span class="eyebrow">SELECTED DESTINATION</span><h3 id="worldCity">도쿄</h3><p id="worldCountry">일본</p><div class="world-price-row"><div><small>항공권 가격</small><strong>실시간 조회 필요</strong><em>공식 판매처 검색</em></div><div><small>숙소 1박 가격</small><strong>실시간 조회 필요</strong><em>예약처 검색</em></div></div><div class="world-actions"><a id="worldFlight" target="_blank" rel="noopener">항공권 가격 검색 ↗</a><a id="worldStay" target="_blank" rel="noopener">숙소 가격 검색 ↗</a></div><small class="world-disclaimer">현재 TRIPFLOW 내부에 공급사 실시간 요금 API가 연결되어 있지 않습니다. 숫자를 임의로 표시하지 않으며, 링크를 열어 판매처의 현재 요금과 재고를 확인합니다.</small></aside></div><div class="world-city-strip" id="worldCityStrip"></div>';
-    root.prepend(section);
-    const strip=section.querySelector("#worldCityStrip");
-    strip.innerHTML=places.map((p,i)=>'<button type="button" data-city="'+i+'">'+p.name+' <small>'+p.code+'</small></button>').join("");
-    function select(p){
-      active=p;
-      section.querySelector("#worldCity").textContent=p.name;
-      section.querySelector("#worldCountry").textContent=p.country+" · "+p.code;
-      section.querySelector("#worldFlight").href=flightUrl(p);
-      section.querySelector("#worldStay").href=stayUrl(p);
-      strip.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("active",places[i]===p));
-      if(globeInstance)globeInstance.pointOfView({lat:p.lat,lng:p.lng, altitude:1.7},700);
-    }
-    strip.addEventListener("click",e=>{const b=e.target.closest("[data-city]");if(b)select(places[Number(b.dataset.city)]);});
-    select(active);
-    const load=()=>{
-      if(typeof window.Globe!=="function")return;
-      const el=section.querySelector("#tripflowGlobe");
-      globeInstance=window.Globe()(el)
-        .globeImageUrl("https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg")
-        .backgroundColor("rgba(0,0,0,0)")
-        .showAtmosphere(true).atmosphereColor("#8bb9ad").atmosphereAltitude(0.16)
-        .pointsData(places).pointLat("lat").pointLng("lng").pointColor(()=>"#f0b65b")
-        .pointAltitude(0.025).pointRadius(0.48).pointLabel(d=>d.name+" · "+d.country)
-        .onPointClick(d=>select(d))
-        .labelsData(places).labelLat("lat").labelLng("lng").labelText("name")
-        .labelSize(0.55).labelDotRadius(0.18).labelColor(()=>"#eaf3ed")
-        .labelResolution(2);
-      globeInstance.pointOfView({lat:active.lat,lng:active.lng,altitude:1.8},0);
-      const controls=globeInstance.controls();controls.autoRotate=true;controls.autoRotateSpeed=0.35;
-      setTimeout(()=>{try{globeInstance.width(el.clientWidth);globeInstance.height(el.clientHeight);}catch{}},200);
-    };
-    if(window.Globe)load();
-    else if(!document.querySelector('script[data-tripflow-globe]')){
-      const s=document.createElement("script");s.src="https://unpkg.com/globe.gl";s.async=true;s.dataset.tripflowGlobe="1";s.onload=load;document.head.appendChild(s);
-    }
-  }
-  const observer=new MutationObserver(()=>mount());
-  function start(){const root=document.querySelector("#pageRoot");if(root){observer.observe(root,{childList:true,subtree:true});mount();}}
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+ let airports=[],globe=null,root=null;
+ const $=s=>document.querySelector(s);
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ function sunPosition(){const now=new Date(),start=new Date(Date.UTC(now.getUTCFullYear(),0,0));const day=Math.floor((now-start)/86400000),decl=23.44*Math.sin(2*Math.PI*(284+day)/365),lon=(12-(now.getUTCHours()+now.getUTCMinutes()/60))*15,latR=decl*Math.PI/180,lonR=lon*Math.PI/180;return{x:Math.cos(latR)*Math.sin(lonR)*120,y:Math.sin(latR)*120,z:Math.cos(latR)*Math.cos(lonR)*120};}
+ function setDestination(a){
+  $("#worldAirportName").textContent=a.n;$("#worldAirportMeta").textContent=[a.city,a.country,a.c].filter(Boolean).join(" · ");
+  $("#worldFlight").dataset.popupUrl="https://www.google.com/travel/flights?q="+encodeURIComponent("Flights from ICN to "+a.c);
+  $("#worldSky").dataset.popupUrl="https://www.skyscanner.co.kr/transport/flights/icn/"+a.c.toLowerCase()+"/";
+  $("#worldBooking").dataset.popupUrl="https://www.booking.com/searchresults.ko.html?ss="+encodeURIComponent(a.city||a.n);
+  $("#worldAgoda").dataset.popupUrl="https://www.agoda.com/search?city="+encodeURIComponent(a.city||a.n);
+  if(globe)globe.pointOfView({lat:a.lat,lng:a.lng,altitude:1.7},700);
+ }
+ async function mount(){
+  const page=$("#pageRoot");if(!page||!page.querySelector(".flive-home")||page.querySelector(".world-explorer"))return;
+  root=document.createElement("section");root.className="world-explorer";
+  root.innerHTML='<div class="world-head"><div><span class="eyebrow">TRIPFLOW GLOBAL</span><h2>세계 어디든, 공항에서 바로 탐색</h2><p>정기 여객 서비스 공항 4,012곳을 지도에 표시합니다. 지구본의 점이나 공항 검색으로 목적지를 선택하세요.</p></div><div class="world-time" id="worldClock"></div></div><div class="world-layout"><div class="globe-frame"><div id="tripflowGlobe" role="img" aria-label="전 세계 공항 4,012곳이 표시된 지구본"></div><div class="globe-hint">드래그 회전 · 휠 확대 · 공항 점 선택 · 현재 UTC 기준 낮과 밤</div></div><aside class="world-detail"><span class="eyebrow">SELECTED AIRPORT</span><h3 id="worldAirportName">공항 선택</h3><p id="worldAirportMeta">지도에서 공항을 선택하세요.</p><div class="world-price-row"><div><small>항공권</small><strong>판매처 실시간 조회</strong><em>실제 운임 확인</em></div><div><small>숙소</small><strong>예약처 실시간 조회</strong><em>객실·날짜별 확인</em></div></div><div class="world-actions"><a id="worldFlight" href="#" data-popup-url="#">Google Flights</a><a id="worldSky" href="#" data-popup-url="#">Skyscanner</a><a id="worldBooking" href="#" data-popup-url="#">Booking.com</a><a id="worldAgoda" href="#" data-popup-url="#">Agoda</a></div><small class="world-disclaimer">현재 공급사의 직접 요금 API는 연결되지 않았습니다. 검색은 판매처의 현재 가격 페이지를 내부 팝업으로 엽니다. 실제 가격과 재고는 예약처에서 최종 확인해야 합니다.</small></aside></div><div class="airport-picker"><label>공항명·도시·IATA 코드로 찾기<input id="worldAirportSearch" type="search" placeholder="예: 인천 / Tokyo / LHR"></label><div id="worldAirportMatches" class="airport-matches"></div><div class="airport-count" id="airportCount">공항 목록 불러오는 중…</div></div><div class="world-account-dashboard"><div><span class="eyebrow">MY TRIPFLOW</span><h3>내 여행 대시보드</h3><p>로그인 후 개인 일정과 예산을 계정에 저장하고 이어서 관리하세요.</p></div><div class="dashboard-shortcuts"><button data-go="itinerary">여행 일정</button><button data-go="budget">경비 관리</button><button data-go="report">여행 리포트</button><button data-go="settings">로그인·계정 설정</button></div></div>';
+  page.prepend(root);
+  root.addEventListener("click",e=>{const b=e.target.closest("[data-airport-code]");if(b){const a=airports.find(x=>x.c===b.dataset.airportCode);if(a)setDestination(a);}});
+  const search=$("#worldAirportSearch"),matches=$("#worldAirportMatches");
+  search.addEventListener("input",()=>{const q=search.value.trim().toLowerCase();if(q.length<2){matches.innerHTML="";return;}const found=airports.filter(a=>[a.n,a.city,a.c,a.country].some(v=>String(v||"").toLowerCase().includes(q))).slice(0,18);matches.innerHTML=found.map(a=>'<button type="button" data-airport-code="'+esc(a.c)+'"><b>'+esc(a.n)+'</b><small>'+esc([a.city,a.country,a.c].filter(Boolean).join(" · "))+'</small></button>').join("")||"<p>검색 결과가 없습니다.</p>";});
+  root.querySelector(".dashboard-shortcuts").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)document.querySelector('[data-page="'+b.dataset.go+'"]')?.click();});
+  try{
+   const response=await fetch("./airports.json");if(!response.ok)throw new Error("airport data unavailable");airports=await response.json();
+   $("#airportCount").textContent=airports.length.toLocaleString("ko-KR")+"개 공항 · 정기 여객 운항 · IATA 코드 포함";
+   const initial=airports.find(a=>a.c==="NRT")||airports.find(a=>a.c==="ICN")||airports[0];if(initial)setDestination(initial);
+   if(typeof window.Globe!=="function")return;
+   const el=$("#tripflowGlobe");
+   globe=window.Globe()(el).globeImageUrl("https://unpkg.com/three-globe/example/img/earth-dark.jpg").backgroundColor("rgba(0,0,0,0)").showAtmosphere(true).atmosphereColor("#789db4").atmosphereAltitude(0.12).pointsData(airports).pointLat("lat").pointLng("lng").pointColor(d=>d.type==="large_airport"?"#e5bd83":d.type==="medium_airport"?"#90bac8":"#718d9d").pointAltitude(0.012).pointRadius(d=>d.type==="large_airport"?0.075:d.type==="medium_airport"?0.045:0.028).pointLabel(d=>d.n+" · "+(d.city||"")+" · "+d.c).onPointClick(setDestination);
+   globe.pointOfView({lat:20,lng:15,altitude:2.15},0);
+   const scene=globe.scene();scene.add(new THREE.AmbientLight(0x91a4b7,0.7));const sun=new THREE.DirectionalLight(0xffffff,2.0);sun.position.set(...Object.values(sunPosition()));scene.add(sun);
+   const clock=()=>{sun.position.set(...Object.values(sunPosition()));$("#worldClock").textContent="현재 UTC "+new Intl.DateTimeFormat("ko-KR",{timeZone:"UTC",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())+" · 낮/밤 조명";};clock();setInterval(clock,60000);
+   globe.controls().autoRotate=true;globe.controls().autoRotateSpeed=0.2;
+  }catch(e){$("#airportCount").textContent="공항 데이터 로딩 실패. 새로고침 후 다시 시도해 주세요.";}
+ }
+ const observer=new MutationObserver(()=>{if(!root||!document.body.contains(root))mount();});
+ function start(){const page=$("#pageRoot");if(page){observer.observe(page,{childList:true,subtree:true});mount();}}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
