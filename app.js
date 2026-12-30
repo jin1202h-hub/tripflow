@@ -184,6 +184,8 @@ window.addEventListener("tripflow-auth-change",async event=>{
       const cloud=await window.TripflowCloud.load();
       if(cloud && typeof cloud==="object"){
         state={...emptyState(),...cloud};
+        for(const key of Object.keys(emptyState()))if(!Array.isArray(state[key]))state[key]=[];
+        if(!Number.isFinite(Number(state.budgetLimit)))state.budgetLimit=0;
         localStorage.setItem(storageKey,JSON.stringify(state));
         notify("Firebase 여행 데이터 동기화 완료");
       }else{
