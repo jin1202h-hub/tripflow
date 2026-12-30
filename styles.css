@@ -12,3 +12,5 @@
 .intro-actions{display:flex;justify-content:flex-end;gap:12px}.intro-actions button{background:transparent;border:1px solid #6c897a;color:#e9f1e9;padding:13px 20px;border-radius:30px;cursor:pointer;font:inherit;font-size:12px}.intro-actions .intro-start{background:#e2eee1;color:#173d36;border-color:#e2eee1;font-weight:700}
 @keyframes introRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){.intro-copy h1{font-size:48px}.intro-bottom{gap:15px}.intro-progress{width:55vw}}
+
+.search-form{margin-top:18px}.search-form select{width:100%;border:1px solid #dfe7df;border-radius:7px;padding:12px;font:inherit;font-size:13px;background:#fbfcfb;color:#34483c}.search-results{margin-top:18px;padding:16px;background:#f5f8f4;border-radius:10px;color:#536b5b}.search-results p{margin:0 0 12px}.search-results .quick{margin-bottom:10px}.search-link{display:inline-block;padding:10px 13px;border-radius:8px;background:#1b493b;color:white;text-decoration:none;font-size:12px;font-weight:700}.search-results small{display:block;line-height:1.6;color:#7b887e}
