@@ -7,10 +7,8 @@
  function sunPosition(){const now=new Date(),start=new Date(Date.UTC(now.getUTCFullYear(),0,0));const day=Math.floor((now-start)/86400000),decl=23.44*Math.sin(2*Math.PI*(284+day)/365),lon=(12-(now.getUTCHours()+now.getUTCMinutes()/60))*15,latR=decl*Math.PI/180,lonR=lon*Math.PI/180;return{x:Math.cos(latR)*Math.sin(lonR)*120,y:Math.sin(latR)*120,z:Math.cos(latR)*Math.cos(lonR)*120};}
  function setDestination(a){
   $("#worldAirportName").textContent=a.n;$("#worldAirportMeta").textContent=[a.city,a.country,a.c].filter(Boolean).join(" · ");
-  $("#worldFlight").dataset.popupUrl="https://www.google.com/travel/flights?q="+encodeURIComponent("Flights from ICN to "+a.c);
-  $("#worldSky").dataset.popupUrl="https://www.skyscanner.co.kr/transport/flights/icn/"+a.c.toLowerCase()+"/";
-  $("#worldBooking").dataset.popupUrl="https://www.booking.com/searchresults.ko.html?ss="+encodeURIComponent(a.city||a.n);
-  $("#worldAgoda").dataset.popupUrl="https://www.agoda.com/search?city="+encodeURIComponent(a.city||a.n);
+  const links={worldFlight:"https://www.google.com/travel/flights?q="+encodeURIComponent("Flights from ICN to "+a.c),worldSky:"https://www.skyscanner.co.kr/transport/flights/icn/"+a.c.toLowerCase()+"/",worldBooking:"https://www.booking.com/searchresults.ko.html?ss="+encodeURIComponent(a.city||a.n),worldAgoda:"https://www.agoda.com/search?city="+encodeURIComponent(a.city||a.n)};
+  Object.entries(links).forEach(([id,url])=>{const link=$("#"+id);link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.removeAttribute("data-popup-url");});
   if(globe)globe.pointOfView({lat:a.lat,lng:a.lng,altitude:1.7},700);
  }
  async function mount(){
@@ -29,10 +27,10 @@
    if(typeof window.Globe!=="function")return;
    const el=$("#tripflowGlobe");
    globe=window.Globe()(el).globeImageUrl("https://unpkg.com/three-globe/example/img/earth-dark.jpg").backgroundColor("rgba(0,0,0,0)").showAtmosphere(true).atmosphereColor("#789db4").atmosphereAltitude(0.12).pointsData(airports).pointLat("lat").pointLng("lng").pointColor(d=>d.type==="large_airport"?"#e5bd83":d.type==="medium_airport"?"#90bac8":"#718d9d").pointAltitude(0.006).pointRadius(d=>d.type==="large_airport"?0.035:d.type==="medium_airport"?0.024:0.016).pointResolution(8).pointLabel(d=>"<b>"+String(d.n||"Airport")+"</b><br>"+String(d.city||"")+" · "+String(d.c||"")+"<br>"+String(d.country||"")).onPointClick(setDestination);
-   globe.pointOfView({lat:20,lng:15,altitude:2.15},0);
+   globe.pointOfView({lat:28,lng:125,altitude:2.05},0);
    const scene=globe.scene();scene.add(new THREE.AmbientLight(0x91a4b7,0.7));const sun=new THREE.DirectionalLight(0xffffff,2.0);sun.position.set(...Object.values(sunPosition()));scene.add(sun);
    const clock=()=>{sun.position.set(...Object.values(sunPosition()));$("#worldClock").textContent="현재 UTC "+new Intl.DateTimeFormat("ko-KR",{timeZone:"UTC",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())+" · 낮/밤 조명";};clock();setInterval(clock,60000);
-   globe.controls().autoRotate=true;globe.controls().autoRotateSpeed=0.2;
+   globe.controls().autoRotate=false;globe.controls().enableDamping=true;globe.controls().dampingFactor=0.08;globe.controls().minDistance=globe.controls().getDistance()*0.72;globe.controls().maxDistance=globe.controls().getDistance()*2.6;
   }catch(e){$("#airportCount").textContent="공항 데이터 로딩 실패. 새로고침 후 다시 시도해 주세요.";}
  }
  const observer=new MutationObserver(()=>{if(!root||!document.body.contains(root))mount();});
