@@ -3,7 +3,7 @@ const names={home:"홈",flights:"항공권",stays:"숙소",tours:"투어 · 티�
 const guestKey="tripflow-v1";
 const emptyState=()=>({plans:[],expenses:[],prices:[],deals:[],miles:[]});
 const readLocal=k=>{try{const raw=JSON.parse(localStorage.getItem(k)||"null");if(!raw||typeof raw!=="object"||Array.isArray(raw))return emptyState();const base=emptyState();const merged={...base,...raw};for(const key of Object.keys(base))if(!Array.isArray(merged[key]))merged[key]=[];if(!Number.isFinite(Number(merged.budgetLimit)))merged.budgetLimit=0;return merged;}catch{return emptyState();}};
-let state=readLocal(guestKey);
+let state=readLocal(guestKey);\nfetch("./promotions.json",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(rows=>{if(Array.isArray(rows)){const ids=new Set(state.deals.map(x=>x.id||x.url));state.deals=[...rows.filter(x=>!ids.has(x.id||x.url)),...state.deals];save();if(page==="deals")render();}}).catch(()=>{});
 let page="home";
 let signedInUser=null;
 let storageKey=guestKey;
