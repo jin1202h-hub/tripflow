@@ -125,7 +125,7 @@ function bindForms(){
   $("#staySearchResults").innerHTML='<p>입력한 조건으로 아래 예약 사이트에서 객실 가격을 확인하세요.</p><div class="quick"><a class="search-link" target="_blank" rel="noopener" href="'+booking+'">Booking.com 가격 보기 ↗</a><a class="search-link" target="_blank" rel="noopener" href="'+trip+'">Trip.com 가격 보기 ↗</a><a class="search-link" target="_blank" rel="noopener" href="'+agoda+'">Agoda 가격 보기 ↗</a></div><small>사이트별 검색 URL 형식이 달라 조건이 일부 반영되지 않을 수 있습니다. 검색 결과에서 인원·객실·날짜를 확인하세요.</small>';
  });
 
- document.addEventListener("click",e=>{const link=e.target.closest("#flightSearchResults a, #staySearchResults a");if(!link)return;e.preventDefault();const url=link.href;const modal=$("#providerModal");if(!modal)return;modal.querySelector("iframe").src=url;modal.querySelector("[data-provider-open]").href=url;modal.classList.add("open");document.body.classList.add("modal-open");});
+ document.addEventListener("click",e=>{const link=e.target.closest("#flightSearchResults a, #staySearchResults a, .world-actions a[data-popup-url]");if(!link)return;e.preventDefault();const url=link.href;const modal=$("#providerModal");if(!modal)return;modal.querySelector("iframe").src=url;modal.querySelector("[data-provider-open]").href=url;modal.classList.add("open");document.body.classList.add("modal-open");});
  $("#providerModal [data-provider-close]")?.addEventListener("click",()=>{const m=$("#providerModal");m.classList.remove("open");m.querySelector("iframe").src="about:blank";document.body.classList.remove("modal-open");});
  $("#providerModal")?.addEventListener("click",e=>{if(e.target.id==="providerModal")$("#providerModal [data-provider-close]").click();});
  loadAirportDirectory();
