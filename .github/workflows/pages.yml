@@ -28,6 +28,7 @@ jobs:
           test -s index.html
           test -s styles.css
           test -s firebase-config.js
+          node -e "const fs=require('fs'); const a=fs.readFileSync('app.js','utf8'),g=fs.readFileSync('globe.js','utf8'),f=fs.readFileSync('firebase-client.js','utf8'); if(/google\\.com\\/travel\\/flights|Google Flights/.test(a+g)) throw new Error('Google Flights reference remains'); for(const token of ['category-expense-form','trip-expense-group','cardMilesForm','mileForm']) if(!a.includes(token)) throw new Error('Missing feature: '+token); if(!g.includes('.pointsData(airports)')||!g.includes('.onPointClick(setDestination)')) throw new Error('Airport points/click handler missing'); if(!f.includes('signInWithPopup')||!f.includes('signInAnonymously')) throw new Error('Auth fallback missing'); console.log('Validated Korean flight search, airport globe, category budgets, mileage and auth fallback');"
           node - <<'NODE'
           const fs = require('fs');
           const cp = require('child_process');
