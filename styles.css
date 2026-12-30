@@ -222,3 +222,10 @@ body.modal-open{overflow:hidden}
 .mile-result h2{color:#e5c28d}
 @media(max-width:700px){.budget-input-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.budget-calc-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.budget-input-grid{grid-template-columns:1fr}.budget-calc-breakdown>div{grid-template-columns:1fr auto}.budget-calc-breakdown small{grid-column:1/-1;text-align:left}}
+
+/* Reliable touch interaction for the intro screen */
+.intro-screen{pointer-events:auto;touch-action:pan-y}
+.intro-actions{position:relative;z-index:60;pointer-events:auto}
+.intro-actions button{min-height:46px;min-width:104px;display:inline-flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:manipulation;opacity:1;visibility:visible}
+#skipIntro{background:#f4f5ed!important;color:#173d36!important;border:1px solid #f4f5ed!important;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.16)}
+.intro-screen.is-hidden{pointer-events:none}
