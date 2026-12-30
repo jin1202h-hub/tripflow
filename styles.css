@@ -193,3 +193,32 @@ body.modal-open{overflow:hidden}
 @media(max-width:1050px){.world-layout{grid-template-columns:minmax(0,1fr)}.globe-frame,#tripflowGlobe{height:390px;min-height:390px}}
 @media(max-width:800px){.world-explorer{padding:16px}.world-layout{gap:12px}.globe-frame,#tripflowGlobe{height:340px;min-height:340px}.search-form{grid-template-columns:1fr}}
 @media(max-width:520px){.world-explorer{padding:12px}.globe-frame,#tripflowGlobe{height:300px;min-height:300px}.world-price-row{grid-template-columns:1fr 1fr}.world-actions{grid-template-columns:1fr 1fr}.world-account-dashboard{padding:14px}}
+
+
+/* Center globe canvas inside its frame and polish the expanded calculators */
+.globe-frame{display:flex;align-items:center;justify-content:center;position:relative}
+#tripflowGlobe{position:relative;display:flex;align-items:center;justify-content:center;margin:auto;max-width:100%;overflow:hidden}
+#tripflowGlobe canvas{display:block;margin:auto;max-width:100%}
+.budget-planner{margin-bottom:14px}
+.budget-input-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.budget-input-grid>label{display:grid;gap:7px;color:#aebdc8;font-size:11px}
+.money-input{display:flex;align-items:center;gap:7px}
+.money-input input{width:100%;min-width:0;background:#0b141d;color:#e3edf5;border:1px solid #304352;border-radius:7px;padding:11px}
+.money-input span{font-size:10px;color:#9aabb8}
+.budget-calc-result{margin:14px 0;padding:16px;border:1px solid #304352;border-radius:10px;background:#101c26}
+.budget-calc-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.budget-calc-metrics>div{display:grid;gap:7px}
+.budget-calc-metrics small,.budget-calc-breakdown small{font-size:10px;color:#9babb8}
+.budget-calc-metrics strong{font-size:17px;color:#e5c28d}
+.budget-calc-breakdown{display:grid;gap:7px;margin-top:15px}
+.budget-calc-breakdown>div{display:grid;grid-template-columns:1fr auto 60px;gap:10px;align-items:center;border-top:1px solid #293b48;padding-top:8px;font-size:12px;color:#dbe5ec}
+.budget-calc-breakdown small{text-align:right}
+.table-scroll{overflow-x:auto}
+.award-table{width:100%;border-collapse:collapse;min-width:620px;font-size:12px}
+.award-table th,.award-table td{padding:12px 10px;border-bottom:1px solid #30414d;text-align:center;color:#dbe5ec}
+.award-table thead th{color:#e5c28d;background:#172530}
+.award-table tbody th{text-align:left;color:#dbe5ec}
+.mile-result{margin-top:16px;padding:15px;border:1px solid #304352;border-radius:10px;background:#14222d}
+.mile-result h2{color:#e5c28d}
+@media(max-width:700px){.budget-input-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.budget-calc-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.budget-input-grid{grid-template-columns:1fr}.budget-calc-breakdown>div{grid-template-columns:1fr auto}.budget-calc-breakdown small{grid-column:1/-1;text-align:left}}
