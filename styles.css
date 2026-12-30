@@ -289,3 +289,15 @@ body.modal-open{overflow:hidden}
 .promo-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--line,#334)}.promo-row h4,.promo-row p{margin:5px 0}
 :root{--pie-0:#d9b66f;--pie-1:#6fb8a2;--pie-2:#7198d2;--pie-3:#c77d79;--pie-4:#9c83c9;--pie-5:#d28e55;--pie-6:#7fae79;--pie-7:#5eabbc;--pie-8:#ba9b70;--pie-9:#9aa4b0}
 @media(max-width:700px){.multi-leg-fields{grid-template-columns:1fr}.expense-pie-wrap{justify-content:center}.expense-pie{width:160px;height:160px}.promo-site-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.promo-row{align-items:flex-start;flex-direction:column}}
+
+/* Larger, legible input and table controls */
+.form-grid input,.form-grid select,.form-grid textarea,.search-form input,.search-form select,.category-expense-form input,.budget-quick-form input,.guest-number-picker select{min-height:52px;padding:13px 15px;font-size:16px;line-height:1.45;width:100%;box-sizing:border-box}
+.form-grid textarea{min-height:112px;resize:vertical}
+table{width:100%;border-collapse:collapse;table-layout:auto}
+th,td{padding:14px 16px;min-width:104px;line-height:1.5;vertical-align:middle}
+.table-wrap,.table-responsive{overflow-x:auto;width:100%}
+.budget-trip-item{display:inline-flex;align-items:center;gap:6px;margin:5px}
+.budget-trip-delete{min-height:40px;padding:8px 12px;border:1px solid var(--line,#39434a);border-radius:10px;background:transparent;color:inherit}
+.guest-number-picker{display:grid;gap:6px;min-width:130px;color:var(--muted,#b6c0c5);font-size:13px}
+.guest-number-picker select{border:1px solid var(--line,#39434a);border-radius:10px;background:var(--card,#182129);color:inherit}
+@media(max-width:640px){.form-grid input,.form-grid select,.form-grid textarea{min-height:54px;font-size:16px}.budget-trip-item{width:100%;justify-content:space-between}}
