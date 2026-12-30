@@ -94,14 +94,16 @@ if(page==="tours"){let items=[["마이리얼트립","https://www.myrealtrip.com/
 }
 const KOREAN_PLACE_ALIASES={"인천":["ICN"],"인천공항":["ICN"],"김포":["GMP"],"김해":["PUS"],"부산":["PUS"],"제주":["CJU"],"대구":["TAE"],"청주":["CJJ"],"도쿄":["HND","NRT"],"나리타":["NRT"],"하네다":["HND"],"오사카":["KIX","ITM"],"간사이":["KIX"],"교토":["KIX"],"후쿠오카":["FUK"],"삿포로":["CTS"],"나고야":["NGO"],"오키나와":["OKA"],"타이베이":["TPE"],"대만":["TPE"],"가오슝":["KHH"],"홍콩":["HKG"],"마카오":["MFM"],"상하이":["PVG","SHA"],"베이징":["PEK","PKX"],"칭다오":["TAO"],"하노이":["HAN"],"호치민":["SGN"],"다낭":["DAD"],"나트랑":["CXR"],"방콕":["BKK","DMK"],"푸껫":["HKT"],"싱가포르":["SIN"],"쿠알라룸푸르":["KUL"],"발리":["DPS"],"마닐라":["MNL"],"세부":["CEB"],"뉴욕":["JFK","EWR","LGA"],"로스앤젤레스":["LAX"],"샌프란시스코":["SFO"],"시애틀":["SEA"],"밴쿠버":["YVR"],"토론토":["YYZ"],"런던":["LHR","LGW"],"파리":["CDG","ORY"],"로마":["FCO"],"프랑크푸르트":["FRA"],"암스테르담":["AMS"],"두바이":["DXB"],"시드니":["SYD"],"멜버른":["MEL"]};
 const KOREAN_STAY_NAMES={"도쿄":"Tokyo","오사카":"Osaka","교토":"Kyoto","후쿠오카":"Fukuoka","삿포로":"Sapporo","나고야":"Nagoya","오키나와":"Okinawa","타이베이":"Taipei","가오슝":"Kaohsiung","홍콩":"Hong Kong","상하이":"Shanghai","베이징":"Beijing","칭다오":"Qingdao","하노이":"Hanoi","호치민":"Ho Chi Minh City","다낭":"Da Nang","나트랑":"Nha Trang","방콕":"Bangkok","푸껫":"Phuket","싱가포르":"Singapore","쿠알라룸푸르":"Kuala Lumpur","발리":"Bali","마닐라":"Manila","세부":"Cebu","뉴욕":"New York","로스앤젤레스":"Los Angeles","샌프란시스코":"San Francisco","시애틀":"Seattle","밴쿠버":"Vancouver","토론토":"Toronto","런던":"London","파리":"Paris","로마":"Rome","프랑크푸르트":"Frankfurt","암스테르담":"Amsterdam","두바이":"Dubai","시드니":"Sydney","멜버른":"Melbourne","제주":"Jeju","부산":"Busan","서울":"Seoul"};
+KOREAN_STAY_NAMES["김포"]="Gimpo";KOREAN_STAY_NAMES["인천"]="Incheon";KOREAN_STAY_NAMES["타이중"]="Taichung";KOREAN_STAY_NAMES["화롄"]="Hualien";KOREAN_STAY_NAMES["마카오"]="Macau";KOREAN_STAY_NAMES["자카르타"]="Jakarta";KOREAN_STAY_NAMES["호이안"]="Hoi An";KOREAN_STAY_NAMES["푸꾸옥"]="Phu Quoc";KOREAN_STAY_NAMES["치앙마이"]="Chiang Mai";KOREAN_STAY_NAMES["이스탄불"]="Istanbul";KOREAN_STAY_NAMES["취리히"]="Zurich";KOREAN_STAY_NAMES["바르셀로나"]="Barcelona";KOREAN_STAY_NAMES["마드리드"]="Madrid";KOREAN_STAY_NAMES["프라하"]="Prague";KOREAN_STAY_NAMES["비엔나"]="Vienna";KOREAN_STAY_NAMES["시카고"]="Chicago";KOREAN_STAY_NAMES["호놀룰루"]="Honolulu";KOREAN_STAY_NAMES["하코다테"]="Hakodate";KOREAN_STAY_NAMES["히로시마"]="Hiroshima";KOREAN_STAY_NAMES["고베"]="Kobe";KOREAN_STAY_NAMES["요코하마"]="Yokohama";KOREAN_STAY_NAMES["마쓰야마"]="Matsuyama";KOREAN_STAY_NAMES["오타루"]="Otaru";
 function resolveStayPlace(value){const v=String(value||"").trim();return KOREAN_STAY_NAMES[v]||v;}
 let airportDirectory=[];
 async function loadAirportDirectory(){
- const list=$("#airportOptions");if(!list)return;
+ const list=$("#airportOptions");const stayList=$("#stayDestinationOptions");if(!list&&!stayList)return;
  try{
   const response=await fetch("./airports.json");if(!response.ok)throw new Error("airport list unavailable");
   airportDirectory=await response.json();
-  list.innerHTML=airportDirectory.map(a=>'<option value="'+esc(a.n+' ('+a.c+') · '+(a.city?a.city+', ':'')+a.country)+'"></option>').join("");
+  if(list)list.innerHTML=airportDirectory.map(a=>'<option value="'+esc(a.n+' ('+a.c+') · '+(a.city?a.city+', ':'')+a.country)+'"></option>').join("");
+  if(stayList){const cities=[...new Set(airportDirectory.map(a=>a.city).filter(Boolean))].sort();stayList.innerHTML=cities.map(city=>'<option value="'+esc(city)+'"></option>').join("")+stayList.innerHTML;}
  }catch(error){notify("공항 목록 로딩 실패. IATA 코드로 검색할 수 있습니다.");}
 }
 function resolveAirport(value){
