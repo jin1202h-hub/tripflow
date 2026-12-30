@@ -1,9 +1,30 @@
 const $=s=>document.querySelector(s);
 const names={home:"홈",flights:"항공권",stays:"숙소",tours:"투어 · 티켓",deals:"프로모션",assistant:"여행 상담",itinerary:"여행 일정",budget:"경비 관리",prices:"가격 비교 그래프",miles:"마일리지 계산기",report:"여행 리포트",settings:"연동 설정"};
-const key="tripflow-v1";
-let state=JSON.parse(localStorage.getItem(key)||'{"plans":[],"expenses":[],"prices":[],"deals":[],"miles":[]}');
+const guestKey="tripflow-v1";
+const emptyState=()=>({plans:[],expenses:[],prices:[],deals:[],miles:[]});
+const readLocal=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")||emptyState();}catch{return emptyState();}};
+let state=readLocal(guestKey);
 let page="home";
-function save(){localStorage.setItem(key,JSON.stringify(state));}
+let signedInUser=null;
+let storageKey=guestKey;
+function save(){
+  localStorage.setItem(storageKey,JSON.stringify(state));
+  if(signedInUser && window.TripflowCloud?.enabled){
+    window.TripflowCloud.save(state).catch(err=>notify("클라우드 저장 실패: "+(err?.message||"다시 시도해 주세요.")));
+  }
+}
+function notify(message){
+  const t=$("#toast"); if(!t)return;
+  t.textContent=message;t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),3200);
+}
+function updateAccount(){
+  const button=$("#profileButton");
+  if(!button)return;
+  button.innerHTML=signedInUser
+    ? '<span class="avatar">'+esc((signedInUser.displayName||"U").slice(0,1).toUpperCase())+'</span><span>'+esc(signedInUser.displayName||"로그인 사용자")+'</span><span class="chevron">⌄</span>'
+    : '<span class="avatar">G</span><span>게스트 모드</span><span class="chevron">⌄</span>';
+}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function field(label,name,type="text",placeholder=""){return '<label>'+label+'<input name="'+name+'" type="'+type+'" placeholder="'+placeholder+'" required></label>';}
 function card(title,body){return '<article class="card"><h3>'+title+'</h3>'+body+'</article>';}
@@ -19,8 +40,14 @@ function render(){
  if(page==="assistant"){html+=card("여행 계획 도우미",'<p>외부 AI API를 사용하지 않는 간단한 체크 도우미입니다. 목적지, 기간, 인원과 예산을 입력하면 준비 항목을 정리합니다.</p><form id="assistForm" class="form-grid">'+field("여행지","destination")+field("기간 (일)","days","number")+field("인원","people","number")+field("총 예산 (원)","budget","number")+'<button class="primary">준비 항목 만들기</button></form><div id="assistResult"></div>');}
  if(page==="miles"){html+=card("대한항공 마일리지 계산",'<p class="muted">카드사·상품별 적립률과 한도는 직접 확인해 입력하세요. 카드 번호 등 민감한 정보는 입력하지 마세요.</p><form id="mileForm" class="form-grid">'+field("카드명","card")+field("월 사용액 (원)","spend","number")+field("적립률 (마일/1,000원)","rate","number")+field("월 적립 한도 (마일, 선택)","cap","number")+'<button class="primary">계산</button></form><div id="mileResult"></div>');}
  if(page==="report"){html+=card("여행 리포트",'<p>일정 '+state.plans.length+'개 · 지출 '+state.expenses.length+'건 · 가격 메모 '+state.prices.length+'건</p><button class="primary" id="print">인쇄 / PDF 저장</button> <button id="export">데이터 백업</button> <label class="file-label">백업 복원<input id="import" type="file" accept="application/json"></label>');}
- if(page==="settings"){html+=card("계정 및 데이터",'<p>현재 브라우저 로컬 저장 모드입니다. Google 로그인과 기기 간 동기화는 Firebase 프로젝트 설정 후 활성화됩니다.</p><p>Firebase Spark 무료 플랜만 사용하며 유료 전환은 하지 않습니다.</p><button id="export">데이터 백업</button>');}
+ if(page==="settings"){html+=card("계정 및 데이터",'<p id="accountMessage">Google 계정으로 로그인하면 여행 일정과 경비가 계정별로 저장되고 다른 기기에서도 동기화됩니다.</p><p>Firebase Spark 무료 플랜을 사용합니다. 유료 요금제로 자동 전환하지 않습니다.</p><div class="quick"><button class="primary" id="signInButton">Google로 로그인</button><button id="signOutButton">로그아웃</button><button id="export">데이터 백업</button></div><p class="muted">로그인 전 데이터는 현재 브라우저에만 저장됩니다. 계정 로그인 후에는 해당 계정의 클라우드 데이터가 우선 적용됩니다.</p>');}
  root.innerHTML=html;
+ updateAccount();
+ const signInButton=$("#signInButton"),signOutButton=$("#signOutButton");
+ if(signInButton)signInButton.disabled=!!signedInUser;
+ if(signOutButton)signOutButton.disabled=!signedInUser;
+ signInButton?.addEventListener("click",async()=>{try{await window.TripflowAuth?.signIn();}catch(err){notify("로그인 실패: "+(err?.message||"Firebase 설정을 확인해 주세요."));}});
+ signOutButton?.addEventListener("click",async()=>{try{await window.TripflowAuth?.signOut();}catch(err){notify("로그아웃 실패: "+(err?.message||"다시 시도해 주세요."));}});
  root.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
  bindForms();
 }
@@ -38,4 +65,28 @@ function bindForms(){
 function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="tripflow-backup.json";a.click();URL.revokeObjectURL(a.href);}
 function go(p){page=p;render();$("#sidebar").classList.remove("open");}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>go(b.dataset.page));
+$("#profileButton")?.addEventListener("click",()=>go("settings"));
+window.addEventListener("tripflow-auth-change",async event=>{
+  const user=event.detail;
+  if(user && (!signedInUser || signedInUser.uid!==user.uid)){
+    signedInUser=user;storageKey=guestKey+"-"+user.uid;
+    state=readLocal(storageKey);
+    updateAccount();render();
+    try{
+      const cloud=await window.TripflowCloud.load();
+      if(cloud && typeof cloud==="object"){
+        state={...emptyState(),...cloud};
+        localStorage.setItem(storageKey,JSON.stringify(state));
+        notify("Firebase 여행 데이터 동기화 완료");
+      }else{
+        await window.TripflowCloud.save(state);
+        notify("이 기기의 여행 데이터를 계정에 저장했습니다.");
+      }
+      render();
+    }catch(err){notify("클라우드 연결 오류: "+(err?.message||"Firestore 설정을 확인해 주세요."));}
+  }else if(!user && signedInUser){
+    signedInUser=null;storageKey=guestKey;state=readLocal(guestKey);
+    updateAccount();render();notify("로그아웃했습니다. 게스트 데이터로 전환했습니다.");
+  }
+});
 $("#mobileMenu").onclick=()=>$("#sidebar").classList.toggle("open");$("#dismissBanner").onclick=()=>$("#integrationBanner").remove();render();
