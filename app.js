@@ -199,29 +199,3 @@ window.addEventListener("tripflow-auth-change",async event=>{
 });
 $("#mobileMenu").onclick=()=>$("#sidebar").classList.toggle("open");$("#dismissBanner").onclick=()=>$("#integrationBanner").remove();render();
 
-(function(){
- const screen=document.getElementById("introScreen");
- if(!screen)return;
- const scenes=[
-  ["TRAVEL STARTS HERE","여행의 시작,<br>더 간결하게.","항공권부터 일정과 예산까지<br>여행의 모든 흐름을 한 곳에서."],
-  ["COMPARE WITH CLARITY","비교는 한 곳에서.","공식 예약처를 확인하고<br>여행 선택을 더 쉽게 정리하세요."],
-  ["PLAN YOUR WAY","나만의 여행을 설계하다.","일정과 경비를 기록하고<br>여행의 계획을 차근차근 완성하세요."],
-  ["KEEP EVERY MOMENT IN FLOW","이제, 여행을 시작할 시간.","TRIPFLOW와 함께<br>당신의 다음 여정을 준비하세요."]
- ];
- let index=0,timer=null;
- const show=(n)=>{
-  index=n;
-  document.getElementById("introKicker").textContent=scenes[n][0];
-  document.getElementById("introTitle").innerHTML=scenes[n][1];
-  document.getElementById("introDesc").innerHTML=scenes[n][2];
-  document.getElementById("introProgress").style.width=((n+1)*25)+"%";
-  document.getElementById("introCount").textContent=String(n+1).padStart(2,"0")+" / 04";
-  document.getElementById("startTrip").hidden=n!==3;
-  const copy=document.querySelector(".intro-copy");copy.style.animation="none";void copy.offsetWidth;copy.style.animation="";
- };
- const finish=()=>{clearInterval(timer);screen.classList.add("is-hidden");};
- document.getElementById("skipIntro").addEventListener("click",finish);
- document.getElementById("startTrip").addEventListener("click",finish);
- timer=setInterval(()=>{if(index<3)show(index+1);else clearInterval(timer);},3600);
- show(0);
-})();
