@@ -5,6 +5,7 @@ const guestKey="tripflow-v1-guest-"+guestNumber;
 const emptyState=()=>({plans:[],expenses:[],prices:[],deals:[],miles:[],journal:[],flightlog:[],checklist:[],saved:[]});
 function normalizeState(raw){const base=emptyState();if(!raw||typeof raw!=="object"||Array.isArray(raw))return base;const next={...base,...raw};for(const key of Object.keys(base))if(!Array.isArray(next[key]))next[key]=[];next.budgetLimit=Number.isFinite(Number(next.budgetLimit))?Math.max(0,Number(next.budgetLimit)):0;next.tripBudgets=next.tripBudgets&&typeof next.tripBudgets==="object"&&!Array.isArray(next.tripBudgets)?next.tripBudgets:{};return next;}
 const readLocal=k=>{try{return normalizeState(JSON.parse(localStorage.getItem(k)||"null"));}catch{return emptyState();}};
+function mergeStates(localData,cloudData){const local=normalizeState(localData),cloud=normalizeState(cloudData),merged=normalizeState(cloud);for(const key of Object.keys(emptyState())){const seen=new Set();merged[key]=[...cloud[key],...local[key]].filter(row=>{const signature=JSON.stringify(row);if(seen.has(signature))return false;seen.add(signature);return true;});}merged.budgetLimit=local.budgetLimit||cloud.budgetLimit;merged.tripBudgets={...cloud.tripBudgets,...local.tripBudgets};return merged;}
 let state=readLocal(guestKey),stateRevision=0,cloudSaveQueue=Promise.resolve();
 fetch("./promotions.json",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(rows=>{if(Array.isArray(rows)){const ids=new Set(state.deals.map(x=>x.id||x.url));state.deals=[...rows.filter(x=>!ids.has(x.id||x.url)),...state.deals];save();if(page==="deals")render();}}).catch(()=>{});
 let page="home";
@@ -438,8 +439,10 @@ window.addEventListener("tripflow-auth-change",async event=>{
     try{
       const cloud=await window.TripflowCloud.load();
       if(cloud && typeof cloud==="object"){
-        if(stateRevision===revisionAtLoad){state=normalizeState(cloud);localStorage.setItem(storageKey,JSON.stringify(state));notify("Firebase 여행 데이터 동기화 완료");}
-        else{notify("로그인 중 추가된 변경 사항을 유지하고 클라우드에 저장합니다.");save();}
+        state=mergeStates(state,cloud);
+        localStorage.setItem(storageKey,JSON.stringify(state));
+        notify(stateRevision===revisionAtLoad?"Firebase 여행 데이터 동기화 완료":"기기와 클라우드의 변경 사항을 합쳐 동기화했습니다.");
+        save();
       }else{
         await window.TripflowCloud.save(state);
         notify("이 기기의 여행 데이터를 계정에 저장했습니다.");
