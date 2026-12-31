@@ -82,7 +82,7 @@ if(page==="tours"){let items=[["마이리얼트립","https://www.myrealtrip.com/
 
 
  if(page==="timeline"){const rows=[...state.plans].sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.time||"").localeCompare(b.time||""));html+=card("여행 타임라인 만들기",'<p class="muted">항공·숙소·관광·식사·이동 일정을 시간순으로 한 여행에 모읍니다.</p><form id="timelineForm" class="form-grid"><label>여행 이름<input name="trip" required></label><label>날짜<input name="date" type="date" required></label><label>시간<input name="time" type="time"></label><label>유형<select name="kind"><option>항공</option><option>숙소</option><option>관광</option><option>식사</option><option>교통</option><option>기타</option></select></label><label>장소·활동<input name="place" required></label><label>메모<input name="note"></label><button class="primary">타임라인에 추가</button></form>')+card("시간순 일정",rows.length?rows.map(x=>'<article class="timeline-row"><time>'+esc(x.date||"날짜 미정")+' '+esc(x.time||"")+'</time><div><small>'+esc(x.trip||"내 여행")+' · '+esc(x.kind||"일정")+'</small><h4>'+esc(x.place||x.title||"일정")+'</h4><p>'+esc(x.note||"")+'</p></div></article>').join(""):'<p class="muted">아직 일정이 없습니다.</p>');}
- if(page==="map"){const places=[...new Set([...state.plans.map(x=>x.place),...state.flightlog.map(x=>x.destination),...state.journal.map(x=>x.place)].filter(Boolean))];html+=card("TRIPFLOW SMART MAP",'<p class="muted">저장한 장소를 한국어 지도에서 열고 여행 동선을 확인하세요.</p><form id="mapSearchForm" class="form-grid"><label>장소 검색<input name="place" placeholder="예: 오사카성, 간사이공항, 도톤보리" required></label><button class="primary">지도에서 찾기</button></form><div class="map-place-grid">'+(places.length?places.map(p=>'<a target="_blank" rel="noopener" href="https://www.openstreetmap.org/search?query='+encodeURIComponent(p)+'">'+esc(p)+' 지도에서 열기 ↗</a>').join(""):'<p class="muted">타임라인이나 항공편 관리에 장소를 저장하면 여기에 모입니다.</p>')+'</div>');}
+ if(page==="map"){const places=[...new Set([...state.plans.map(x=>x.place),...state.flightlog.map(x=>x.destination),...state.journal.map(x=>x.place)].filter(Boolean))];html+=card("TRIPFLOW SMART MAP",'<p class="muted">현재 위치는 기기의 위치 권한을 허용한 경우에만 표시됩니다. 위치는 이 화면에서 지도 중심과 주변 검색에만 사용합니다.</p><div class="map-toolbar"><form id="mapSearchForm" class="form-grid"><label>장소·지역 검색<input name="place" placeholder="예: 오사카성, 간사이공항, 도톤보리" autocomplete="off" required></label><button class="primary">지도에서 찾기</button></form><button type="button" class="secondary-button" id="mapLocateMe">◎ 현재 위치 사용</button></div><div id="tripflowMap" class="tripflow-map" role="application" aria-label="여행 지도"></div><p id="mapStatus" class="muted" aria-live="polite">지도를 불러오는 중입니다.</p><div class="map-place-grid">'+(places.length?places.map(p=>'<button type="button" class="map-saved-place" data-map-place="'+esc(p)+'">'+esc(p)+' 지도에서 보기</button>').join(""):'<p class="muted">타임라인이나 항공편 관리에 장소를 저장하면 여기에 모입니다.</p>')+'</div>');}
  if(page==="share"){html+=card("동행자와 여행 정보 공유",'<p>여행 일정과 경비를 파일로 내보내 동행자에게 전달할 수 있습니다. 예약번호 등 민감한 정보는 공유 전에 제거하세요.</p><button class="primary" id="shareExport">여행 공유 파일 만들기</button><label class="file-label">공유 파일 가져오기<input id="shareImport" type="file" accept="application/json"></label><p class="muted">현재는 파일 공유 방식입니다. 실시간 공동 편집은 별도 공유 데이터베이스가 필요합니다.</p>');}
  if(page==="currency"){html+=card("환율 계산기",'<p class="muted">Frankfurter 공개 환율 데이터입니다. 카드사 수수료는 별도입니다.</p><form id="currencyForm" class="form-grid"><label>금액<input name="amount" type="number" min="0" step="any" value="100" required></label><label>기준 통화<select name="from"><option>USD</option><option>JPY</option><option>EUR</option><option>KRW</option><option>TWD</option><option>THB</option><option>VND</option><option>SGD</option><option>GBP</option><option>AUD</option><option>CAD</option></select></label><label>변환 통화<select name="to"><option>KRW</option><option>JPY</option><option>USD</option><option>EUR</option><option>TWD</option><option>THB</option><option>VND</option><option>SGD</option><option>GBP</option><option>AUD</option><option>CAD</option></select></label><button class="primary">최신 환율 조회</button></form><div id="currencyResult" class="result-panel"></div>');}
  if(page==="checklist"){const defaults=["여권 유효기간 확인","입국·비자 조건 확인","항공권 예약 및 수하물 규정 확인","숙소 예약 및 취소 규정 확인","여행자 보험 확인","현지 교통·통신 준비","결제 카드 및 현금 준비","충전기·어댑터 준비"];const items=state.checklist.length?state.checklist:defaults.map(text=>({text,done:false}));html+=card("여행 준비 체크리스트",'<form id="checklistForm" class="form-grid"><label>준비 항목<input name="text" placeholder="준비할 내용" required></label><button class="primary">항목 추가</button></form><div class="checklist-items">'+items.map((x,i)=>'<label><input type="checkbox" data-check-item="'+i+'" '+(x.done?"checked":"")+'><span class="'+(x.done?"done":"")+'">'+esc(x.text)+'</span><button type="button" data-check-delete="'+i+'">삭제</button></label>').join("")+'</div>');}
@@ -183,8 +183,22 @@ function bindForms(){
   $("#staySearchResults").innerHTML='<p>입력한 조건으로 아래 예약 사이트에서 객실 가격을 확인하세요.</p><div class="quick"><a class="search-link" target="_blank" rel="noopener" href="'+booking+'">Booking.com 가격 보기 ↗</a><a class="search-link" target="_blank" rel="noopener" href="'+trip+'">Trip.com 가격 보기 ↗</a><a class="search-link" target="_blank" rel="noopener" href="'+agoda+'">Agoda 가격 보기 ↗</a></div><small>사이트별 검색 URL 형식이 달라 조건이 일부 반영되지 않을 수 있습니다. 검색 결과에서 인원·객실·날짜를 확인하세요.</small>';
  });
 
- // External booking providers block iframe embedding (often HTTP 403). Let target=_blank links open directly instead.
- $("#providerModal [data-provider-close]")?.addEventListener("click",()=>{const m=$("#providerModal");m.classList.remove("open");m.querySelector("iframe").src="about:blank";document.body.classList.remove("modal-open");});
+ // Open provider pages inside the TRIPFLOW overlay. Providers may still deny iframe embedding.
+ const providerModal=$("#providerModal"),providerFrame=providerModal?.querySelector("iframe"),providerOpen=providerModal?.querySelector("[data-provider-open]");
+ const closeProvider=()=>{providerModal?.classList.remove("open");if(providerFrame)providerFrame.src="about:blank";document.body.classList.remove("modal-open");};
+ providerModal?.querySelector("[data-provider-close]")?.addEventListener("click",closeProvider);
+ providerModal?.addEventListener("click",e=>{if(e.target===providerModal)closeProvider();});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&providerModal?.classList.contains("open"))closeProvider();});
+ document.addEventListener("click",e=>{
+  const link=e.target.closest("#flightSearchResults a,#staySearchResults a,.world-actions a,.promo-row a,.link-list a");
+  if(!link||!/^https?:/i.test(link.href))return;
+  e.preventDefault();
+  if(providerFrame)providerFrame.src=link.href;
+  if(providerOpen)providerOpen.href=link.href;
+  providerModal?.classList.add("open");document.body.classList.add("modal-open");
+ });
+ providerOpen?.addEventListener("click",e=>{e.preventDefault();if(providerOpen.href&&providerOpen.href!=="#")location.href=providerOpen.href;});
+
  $("#providerModal")?.addEventListener("click",e=>{if(e.target.id==="providerModal")$("#providerModal [data-provider-close]").click();});
 
  const tkRead=()=>JSON.parse(localStorage.getItem("tripflow-travelkit")||"{}");
@@ -261,10 +275,55 @@ $("#cardMilesForm")?.addEventListener("submit",e=>{
  const budgetCalc=()=>{const currency=$("#calcCurrency")?.value||"KRW",rate=currency==="KRW"?1:Number($("#calcRate")?.value||0),people=Math.max(1,Number($("#calcPeople")?.value||1)),days=Math.max(1,Number($("#calcDays")?.value||1)),rows=[...document.querySelectorAll(".calc-cost")].map(x=>({category:x.dataset.category,amount:Number(x.value||0)})),foreign=rows.reduce((sum,x)=>sum+x.amount,0),total=foreign*rate,limit=Number($("#calcLimit")?.value||0),result=$("#budgetCalcResult");if(!result)return;document.querySelectorAll(".calc-currency-label").forEach(x=>x.textContent=currency);result.innerHTML='<div class="budget-calc-metrics"><div><small>총 여행 경비</small><strong>'+won(total)+'</strong></div><div><small>1인당</small><strong>'+won(total/people)+'</strong></div><div><small>1일당</small><strong>'+won(total/days)+'</strong></div><div><small>예산 대비</small><strong>'+(limit?(total<=limit?"잔여 "+won(limit-total):"초과 "+won(total-limit)):"미설정")+'</strong></div></div><div class="budget-calc-breakdown">'+rows.filter(x=>x.amount>0).map(x=>'<div><span>'+esc(x.category)+'</span><b>'+won(x.amount*rate)+'</b><small>'+((total?x.amount*rate/total*100:0).toFixed(1))+'%</small></div>').join("")+'</div><p class="muted">'+(currency==="KRW"?"원화 입력":"입력 합계 "+foreign.toLocaleString("ko-KR")+" "+currency+" × 환율 "+rate.toLocaleString("ko-KR")+"원")+'</p>';};["#calcPeople","#calcDays","#calcCurrency","#calcRate","#calcLimit"].forEach(q=>$(q)?.addEventListener("input",budgetCalc));document.querySelectorAll(".calc-cost").forEach(x=>x.addEventListener("input",budgetCalc));budgetCalc();$("#budgetCalcReset")?.addEventListener("click",()=>{document.querySelectorAll(".calc-cost").forEach(x=>x.value=0);budgetCalc();});$("#budgetCalcSave")?.addEventListener("click",()=>{const rate=$("#calcCurrency").value==="KRW"?1:Number($("#calcRate").value||0);state.budgetLimit=Number($("#calcLimit").value||0);document.querySelectorAll(".calc-cost").forEach(x=>{const amount=Number(x.value||0)*rate;if(amount>0)state.expenses.push({trip:"여행 예산 계산",date:new Date().toISOString().slice(0,10),item:x.dataset.category,category:x.dataset.category,amount:Math.round(amount),method:"예산 계산기",memo:"종합 계산기에서 저장"});});save();notify("계산 결과를 지출 내역에 저장했습니다.");render();});
 
  $("#timelineForm")?.addEventListener("submit",e=>{e.preventDefault();state.plans.push(Object.fromEntries(new FormData(e.target)));save();notify("타임라인에 저장했습니다.");render();});
- $("#mapSearchForm")?.addEventListener("submit",e=>{e.preventDefault();const q=new FormData(e.target).get("place");window.open("https://www.openstreetmap.org/search?query="+encodeURIComponent(q),"_blank","noopener");});
+ let tripMap=null,tripMapMarker=null;
+ const mapStatus=$("#mapStatus");
+ const setMapStatus=t=>{if(mapStatus)mapStatus.textContent=t;};
+ const ensureMap=()=>{
+  const el=$("#tripflowMap");if(!el||!window.L)return null;
+  if(!tripMap){tripMap=L.map(el,{scrollWheelZoom:true}).setView([36.5,127.8],5);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(tripMap);}
+  setTimeout(()=>tripMap.invalidateSize(),120);return tripMap;
+ };
+ const showMapPoint=(lat,lon,label)=>{
+  const map=ensureMap();if(!map)return;
+  map.setView([lat,lon],14);
+  if(tripMapMarker)tripMap.removeLayer(tripMapMarker);
+  tripMapMarker=L.marker([lat,lon]).addTo(map).bindPopup(esc(label)).openPopup();
+  setMapStatus(label+" · "+lat.toFixed(5)+", "+lon.toFixed(5));
+ };
+ ensureMap();
+ const geocodePlace=async q=>{
+  setMapStatus("‘"+q+"’ 위치를 찾는 중…");
+  const url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(q);
+  const r=await fetch(url,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error("지도 검색 서버 응답 오류");
+  const rows=await r.json();if(!rows.length)throw new Error("검색 결과가 없습니다. 지역명을 조금 더 구체적으로 입력해 주세요.");
+  showMapPoint(Number(rows[0].lat),Number(rows[0].lon),rows[0].display_name||q);
+ };
+ $("#mapSearchForm")?.addEventListener("submit",async e=>{e.preventDefault();try{await geocodePlace(new FormData(e.target).get("place"));}catch(err){setMapStatus(err.message);}});
+ $("#mapLocateMe")?.addEventListener("click",()=>{
+  if(!navigator.geolocation){setMapStatus("이 기기에서 위치 서비스를 지원하지 않습니다.");return;}
+  setMapStatus("위치 권한을 요청하고 있습니다…");
+  navigator.geolocation.getCurrentPosition(async pos=>{
+   const {latitude,longitude}=pos.coords;showMapPoint(latitude,longitude,"현재 위치");
+   try{const r=await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+latitude+"&lon="+longitude);const d=await r.json();setMapStatus("현재 위치: "+(d.display_name||"좌표 확인 완료"));if(tripMapMarker)tripMapMarker.setPopupContent(esc("현재 위치 · "+(d.name||d.display_name||"내 위치")));}catch{setMapStatus("현재 위치를 표시했습니다.");}
+  },err=>setMapStatus(err.code===1?"위치 권한이 거부되었습니다. 브라우저 사이트 설정에서 위치 권한을 허용해 주세요.":"위치를 확인하지 못했습니다. GPS와 위치 서비스를 확인해 주세요."),{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+ });
+ document.querySelectorAll("[data-map-place]").forEach(b=>b.addEventListener("click",()=>geocodePlace(b.dataset.mapPlace).catch(err=>setMapStatus(err.message))));
+
  $("#shareExport")?.addEventListener("click",()=>{const payload={format:"tripflow-share-v1",plans:state.plans,expenses:state.expenses,flightlog:state.flightlog,journal:state.journal};const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));a.download="tripflow-travel-share.json";a.click();URL.revokeObjectURL(a.href);});
  $("#shareImport")?.addEventListener("change",async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(d.format!=="tripflow-share-v1")throw new Error("공유 파일 형식이 아닙니다.");["plans","expenses","flightlog","journal"].forEach(k=>{if(Array.isArray(d[k]))state[k].push(...d[k]);});save();notify("공유 여행 데이터를 가져왔습니다.");render();}catch(err){notify(err.message);}});
- $("#currencyForm")?.addEventListener("submit",async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),box=$("#currencyResult");box.textContent="환율 조회 중…";try{const r=await fetch("https://api.frankfurter.app/latest?from="+encodeURIComponent(d.from)+"&to="+encodeURIComponent(d.to));if(!r.ok)throw new Error("환율 서버 오류");const x=await r.json(),rate=x.rates[d.to];box.innerHTML="<h3>"+Number(d.amount).toLocaleString("ko-KR")+" "+esc(d.from)+" = "+(Number(d.amount)*rate).toLocaleString("ko-KR",{maximumFractionDigits:2})+" "+esc(d.to)+"</h3><p>기준일 "+esc(x.date)+" · 1 "+esc(d.from)+" = "+rate+" "+esc(d.to)+"</p>";}catch(err){box.textContent="환율 조회 실패: "+err.message;}});
+ const fetchCurrency=async()=>{
+  const form=$("#currencyForm"),box=$("#currencyResult");if(!form||!box)return;
+  const d=Object.fromEntries(new FormData(form));box.textContent="최신 환율을 조회하고 있습니다…";
+  try{
+   const r=await fetch("https://api.frankfurter.dev/v1/latest?base="+encodeURIComponent(d.from)+"&symbols="+encodeURIComponent(d.to),{cache:"no-store"});
+   if(!r.ok)throw new Error("환율 API 응답 오류 ("+r.status+")");
+   const x=await r.json(),rate=Number(x.rates?.[d.to]);if(!Number.isFinite(rate))throw new Error("선택한 통화의 환율 데이터가 없습니다.");
+   box.innerHTML="<h3>"+Number(d.amount).toLocaleString("ko-KR")+" "+esc(d.from)+" = "+(Number(d.amount)*rate).toLocaleString("ko-KR",{maximumFractionDigits:2})+" "+esc(d.to)+"</h3><p>기준일 "+esc(x.date)+" · 1 "+esc(d.from)+" = "+rate.toLocaleString("ko-KR",{maximumFractionDigits:6})+" "+esc(d.to)+"</p><small>Frankfurter 공개 환율 데이터 · 은행 영업일 기준으로 갱신되며 카드사 적용 환율·수수료와 다를 수 있습니다.</small>";
+  }catch(err){box.textContent="환율 조회 실패: "+err.message+" · 잠시 후 다시 시도해 주세요.";}
+ };
+ $("#currencyForm")?.addEventListener("submit",e=>{e.preventDefault();fetchCurrency();});
+ $("#currencyForm")?.querySelectorAll("select,input").forEach(el=>el.addEventListener("change",()=>{if($("#currencyResult")?.textContent)fetchCurrency();}));
+ fetchCurrency();
  $("#checklistForm")?.addEventListener("submit",e=>{e.preventDefault();const t=new FormData(e.target).get("text").trim();if(t)state.checklist.push({text:t,done:false});save();render();});
  document.querySelectorAll("[data-check-item]").forEach(b=>b.addEventListener("change",()=>{state.checklist[Number(b.dataset.checkItem)].done=b.checked;save();render();}));
  document.querySelectorAll("[data-check-delete]").forEach(b=>b.addEventListener("click",()=>{state.checklist.splice(Number(b.dataset.checkDelete),1);save();render();}));
