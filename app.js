@@ -3,8 +3,9 @@ const names={home:"홈",dashboard:"전체 대시보드",hubDiscover:"여행 탐�
 const guestNumber=Math.max(1,Math.min(10,Number(localStorage.getItem("tripflow-guest-number")||1)));
 const guestKey="tripflow-v1-guest-"+guestNumber;
 const emptyState=()=>({plans:[],expenses:[],prices:[],deals:[],miles:[],journal:[],flightlog:[],checklist:[],saved:[]});
-const readLocal=k=>{try{const raw=JSON.parse(localStorage.getItem(k)||"null");if(!raw||typeof raw!=="object"||Array.isArray(raw))return emptyState();const base=emptyState();const merged={...base,...raw};for(const key of Object.keys(base))if(!Array.isArray(merged[key]))merged[key]=[];if(!Number.isFinite(Number(merged.budgetLimit)))merged.budgetLimit=0;return merged;}catch{return emptyState();}};
-let state=readLocal(guestKey);
+function normalizeState(raw){const base=emptyState();if(!raw||typeof raw!=="object"||Array.isArray(raw))return base;const next={...base,...raw};for(const key of Object.keys(base))if(!Array.isArray(next[key]))next[key]=[];next.budgetLimit=Number.isFinite(Number(next.budgetLimit))?Math.max(0,Number(next.budgetLimit)):0;next.tripBudgets=next.tripBudgets&&typeof next.tripBudgets==="object"&&!Array.isArray(next.tripBudgets)?next.tripBudgets:{};return next;}
+const readLocal=k=>{try{return normalizeState(JSON.parse(localStorage.getItem(k)||"null"));}catch{return emptyState();}};
+let state=readLocal(guestKey),stateRevision=0,cloudSaveQueue=Promise.resolve();
 fetch("./promotions.json",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(rows=>{if(Array.isArray(rows)){const ids=new Set(state.deals.map(x=>x.id||x.url));state.deals=[...rows.filter(x=>!ids.has(x.id||x.url)),...state.deals];save();if(page==="deals")render();}}).catch(()=>{});
 let page="home";
 let signedInUser=null;
@@ -22,9 +23,11 @@ function waitForAuth(){
 async function startLogin(){try{const auth=await waitForAuth();await auth.signIn();}catch(err){const code=err?.code||"unknown";const messages={"auth/unauthorized-domain":"Firebase 승인 도메인에 현재 접속 주소가 등록되지 않았습니다.","auth/operation-not-allowed":"Firebase Authentication에서 Google 제공업체가 비활성화되어 있습니다.","auth/invalid-api-key":"Firebase 웹 앱 API 키를 확인해야 합니다.","auth/popup-closed-by-user":"Google 로그인 창이 닫혔습니다. 다시 시도할 수 있습니다.","auth/popup-blocked":"브라우저가 로그인 팝업을 차단했습니다.","auth/network-request-failed":"네트워크 또는 Google 인증 서버 연결에 실패했습니다.","auth/invalid-credential":"Google OAuth 클라이언트 설정을 확인해야 합니다."};if(window.TripflowAuthDiagnostics)window.TripflowAuthDiagnostics.lastError={code,message:err?.message};notify("Google 로그인 실패 ["+code+"]: "+(messages[code]||err?.message||"Firebase 설정을 확인해 주세요."));}}
 async function startAnonymousLogin(){try{const auth=await waitForAuth();await auth.signInAnonymous();}catch(err){const code=err?.code||"unknown";const message=code==="auth/operation-not-allowed"?"Firebase Authentication에서 익명 로그인(Anonymous)을 한 번 활성화해야 합니다.":(err?.message||"익명 로그인을 사용할 수 없습니다.");notify("익명 클라우드 로그인 실패 ["+code+"]: "+message);}}
 function save(){
-  localStorage.setItem(storageKey,JSON.stringify(state));
+  state=normalizeState(state);stateRevision++;
+  try{localStorage.setItem(storageKey,JSON.stringify(state));}catch(err){notify("기기 저장 공간이 부족합니다. 백업 후 사진이나 오래된 기록을 정리해 주세요.");}
   if(signedInUser && window.TripflowCloud?.enabled){
-    window.TripflowCloud.save(state).catch(err=>notify("클라우드 저장 실패: "+(err?.message||"다시 시도해 주세요.")));
+    const snapshot=JSON.parse(JSON.stringify(state));
+    cloudSaveQueue=cloudSaveQueue.catch(()=>{}).then(()=>window.TripflowCloud.save(snapshot)).catch(err=>notify("클라우드 저장 실패: "+(err?.message||"다시 시도해 주세요.")));
   }
 }
 function notify(message){
@@ -109,6 +112,32 @@ if(page==="tours"){let items=[["마이리얼트립","https://www.myrealtrip.com/
  if(page==="stats"){const total=state.expenses.reduce((a,x)=>a+Number(x.amount||0),0);html+=card("나의 여행 통계",'<div class="budget-summary"><div><small>저장 일정</small><strong>'+state.plans.length+'개</strong></div><div><small>항공편</small><strong>'+state.flightlog.length+'개</strong></div><div><small>여행 기록</small><strong>'+state.journal.length+'개</strong></div><div><small>누적 지출</small><strong>'+won(total)+'</strong></div></div><div class="stats-actions"><button data-go="report">여행 리포트 보기</button><button data-go="budget">지출 분석 보기</button></div>');}
 
  if(page==="prices"){html+=card("가격 직접 기록",'<p class="muted">직접 확인한 금액만 저장합니다. 자동 실시간 가격이 아닙니다.</p><form id="priceForm" class="form-grid">'+field("날짜","date","date")+field("상품 / 구간","item")+field("가격 (원)","amount","number")+'<button class="primary">가격 저장</button></form>')+card("기록 그래프",'<div class="bars">'+state.prices.map(x=>'<div><span>'+esc(x.date)+' · '+esc(x.item)+'</span><b style="height:'+Math.max(8,Math.min(180,Number(x.amount)/10000))+'px"></b><small>'+won(x.amount)+'</small></div>').join("")+'</div>');}
+
+ if(page==="dashboard"){
+  const upcoming=state.plans.filter(x=>x.date||x.start).map(x=>({title:x.place||x.trip||x.title||"여행 일정",date:x.date||x.start,time:x.time||""})).filter(x=>x.date).sort((a,b)=>a.date.localeCompare(b.date));
+  const next=upcoming.find(x=>x.date>=new Date().toISOString().slice(0,10))||upcoming[0];
+  const expenseTotal=state.expenses.reduce((sum,x)=>sum+Math.max(0,Number(x.amount)||0),0);
+  const done=state.checklist.filter(x=>x.done).length;
+  html+='<div class="dashboard-welcome"><div><span class="eyebrow">YOUR TRAVEL AT A GLANCE</span><h2>여행의 모든 흐름을 한눈에.</h2><p>검색부터 계획, 현지 이동, 여행 기록까지 필요한 도구를 바로 실행하세요.</p></div><button class="primary" data-go="hubDiscover">여행 탐색 시작 →</button></div>'+
+  '<div class="dashboard-metrics">'+[['여행 일정',state.plans.length+'건','itinerary'],['관심 후보',state.saved.length+'건','saved'],['지출 기록',state.expenses.length+'건','budget'],['체크리스트 완료',done+'/'+state.checklist.length,'checklist']].map(x=>'<button class="dashboard-metric" data-go="'+x[2]+'"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>열기 →</span></button>').join("")+'</div>'+
+  '<div class="dashboard-grid">'+card("다음 일정",next?'<div class="dashboard-next"><strong>'+esc(next.title)+'</strong><span>'+esc(next.date)+' '+esc(next.time)+'</span></div><button class="text-action" data-go="itinerary">전체 일정 보기 →</button>':'<p class="muted">아직 날짜가 지정된 일정이 없습니다.</p><button class="text-action" data-go="itinerary">여행 일정 만들기 →</button>')+
+  card("여행 예산 현황",'<strong class="dashboard-total">'+won(expenseTotal)+'</strong><p class="muted">저장된 지출 합계</p><button class="text-action" data-go="budget">경비 관리 →</button>')+
+  card("빠른 실행",'<div class="dashboard-shortcuts">'+[['항공권 검색','flights'],['숙소 찾기','stays'],['현지 이동','transport'],['환율 계산','currency'],['여행 지도','map'],['AI 여행 상담','assistant']].map(x=>'<button data-go="'+x[1]+'">'+x[0]+' ↗</button>').join("")+'</div>')+
+  card("여행 기록",'<div class="dashboard-shortcuts">'+[['항공편','flightlog'],['여행 일지','journal'],['사진·여행 도구','travelkit'],['여행 통계','stats'],['여행 리포트','report'],['백업·복원','settings']].map(x=>'<button data-go="'+x[1]+'">'+x[0]+' ↗</button>').join("")+'</div>')+'</div>';
+ }
+ if(page==="hubDiscover"){
+  html+=card("여행 탐색",'<p class="muted">목적지와 예약 후보를 찾는 단계입니다. 확인되지 않은 가격은 표시하지 않고 실제 판매처 검색으로 연결합니다.</p><div class="hub-feature-grid">'+[['항공권 검색','출발지·도착지·날짜·좌석 등급','flights'],['숙소 검색','지역·체크인·인원·객실','stays'],['투어·티켓','현지 체험과 입장권 판매처','tours'],['관심 여행 보관함','후보와 가격 기록을 한 곳에서 비교','saved'],['공식 프로모션','직접 확인한 행사와 공식 링크','deals'],['공항 지도','공항 위치와 여행지 탐색','map']].map(x=>'<button class="hub-feature" data-go="'+x[2]+'"><strong>'+x[0]+'</strong><span>'+x[1]+'</span><em>열기 →</em></button>').join("")+'</div>');
+ }
+ if(page==="hubPlan"){
+  html+=card("여행 설계",'<p class="muted">여행 날짜와 동선을 먼저 정리하고 예산·준비 항목까지 연결하세요.</p><div class="hub-feature-grid">'+[['여행 일정','날짜와 시간별 활동 추가','itinerary'],['여행 타임라인','시간순 여행 흐름 정리','timeline'],['여행 지도','장소 검색과 위치 확인','map'],['현지 교통·이동','대중교통·도보·자동차 경로','transport'],['경비 관리','여행별 예산과 지출','budget'],['준비 체크리스트','출발 전 준비 사항 점검','checklist'],['동행자 공유','여행 데이터 파일 내보내기·가져오기','share']].map(x=>'<button class="hub-feature" data-go="'+x[2]+'"><strong>'+x[0]+'</strong><span>'+x[1]+'</span><em>열기 →</em></button>').join("")+'</div>');
+ }
+ if(page==="hubTools"){
+  html+=card("여행 도구",'<p class="muted">여행 중 필요한 계산·정보 확인 도구를 모았습니다.</p><div class="hub-feature-grid">'+[['AI 여행 상담','여행 초안과 일정 아이디어','assistant'],['환율 계산기','공개 환율 데이터 기준 환산','currency'],['여행 유틸리티','D-day·시차·날씨·수하물 메모','travelkit'],['마일리지 계산기','SKYPASS 공제 예상 계산','miles'],['가격 비교 그래프','직접 기록한 가격 흐름','prices'],['여행 리포트','저장된 일정·경비 요약','report']].map(x=>'<button class="hub-feature" data-go="'+x[2]+'"><strong>'+x[0]+'</strong><span>'+x[1]+'</span><em>열기 →</em></button>').join("")+'</div>');
+ }
+ if(page==="hubMemories"){
+  html+=card("여행 기록",'<p class="muted">여행이 끝난 뒤 항공편과 사진, 일지를 기록하고 통계를 확인하세요.</p><div class="hub-feature-grid">'+[['항공편 관리','탑승한 항공편 기록','flightlog'],['여행 일지','날짜별 여행 메모','journal'],['여행 사진·메모','사진 앨범과 여권·수하물 메모','travelkit'],['여행 통계','저장된 여행과 지출 분석','stats'],['여행 리포트','인쇄 및 PDF 출력','report'],['백업·복원','여행 데이터 JSON 백업','settings']].map(x=>'<button class="hub-feature" data-go="'+x[2]+'"><strong>'+x[0]+'</strong><span>'+x[1]+'</span><em>열기 →</em></button>').join("")+'</div>');
+ }
+
  if(page==="deals"){const sites=["FLIVE","대한항공","아시아나항공","Skyscanner","Booking.com","Agoda","Trip.com","Hotels.com","Airbnb","기타"];const deals=state.deals||[];html+=card("웹사이트별 프로모션 대시보드",'<p class="muted">공식 제공처에서 직접 확인한 행사만 수동 등록하세요. 자동 수집이 허용되지 않는 사이트는 스크래핑·크롤링하지 않으며, 각 사이트 약관과 권한을 준수합니다. 종료일·적용 조건은 원문에서 확인하세요.</p><div class="promo-site-grid">'+sites.map(site=>{const rows=deals.filter(x=>x.site===site);return '<section class="promo-site-card"><h4>'+site+'</h4><strong>'+rows.length+'건</strong><small>'+rows.filter(x=>!x.until||x.until>=new Date().toISOString().slice(0,10)).length+' 진행·예정</small></section>';}).join("")+'</div><form id="dealForm" class="form-grid"><label>사이트<select name="site">'+sites.map(x=>'<option>'+x+'</option>').join("")+'</select></label><label>행사명<input name="name" required></label><label>혜택 요약<input name="benefit"></label><label>시작일<input name="from" type="date"></label><label>종료일<input name="until" type="date"></label><label>공식 링크<input name="url" type="url" required></label><label>프로모션 이미지 주소 (선택)<input name="image" type="url" placeholder="https://..."></label><button class="primary">프로모션 기록</button></form><div class="promo-import-tools"><label>프로모션 파일 업로드 (JSON 또는 CSV)<input id="promotionUpload" type="file" accept=".json,.csv,application/json,text/csv"></label><button type="button" id="promotionExport">저장된 프로모션 내보내기</button><small>파일 열 이름: site,name,benefit,from,until,url,image</small></div>')+card("저장된 행사",deals.length?deals.map(x=>'<article class="promo-row"><div>'+(x.image&&/^https?:\/\//i.test(x.image)?'<img class="promo-thumb" src="'+esc(x.image)+'" alt="" loading="lazy">':"")+'<small>'+esc(x.site||"기타")+' · '+esc(x.from||"기간 미정")+' ~ '+esc(x.until||"종료일 미정")+'</small><h4>'+esc(x.name)+'</h4><p>'+esc(x.benefit||"혜택 상세 확인")+'</p></div><a class="search-link" target="_blank" rel="noopener" href="'+esc(x.url)+'">공식 페이지 ↗</a></article>').join(""):'<p class="muted">아직 검증된 프로모션이 없습니다.</p>');}
  if(page==="assistant"){html+=card("TRIPFLOW AI TRAVEL ASSISTANT",'<div class="ai-intro"><span class="ai-spark">✦</span><div><strong>여행 계획을 대화로 완성하세요.</strong><p>목적지와 기간을 입력하면 일정·항공·숙소·예산 초안을 구성하고, 승인 후 일정표에 저장하는 흐름입니다.</p></div></div><div class="ai-setup-warning" id="aiConnectionState">AI 중계 서버 연결을 확인하는 중입니다.</div><form id="aiEndpointForm" class="ai-endpoint-form"><label>AI 중계 서버 주소<input name="endpoint" type="url" placeholder="https://tripflow-ai-proxy.onrender.com" value="' + esc(localStorage.getItem("tripflow-ai-endpoint")||"https://tripflow-ai-proxy.onrender.com") + '"></label><button type="submit">서버 주소 저장</button></form><div id="travelChat" class="travel-chat"><div class="chat-message bot">안녕하세요. 여행 목적지와 여행 기간, 동행 인원을 알려주세요.</div></div><form id="travelChatForm" class="travel-chat-form"><textarea name="message" rows="2" placeholder="예: 일본 4박 5일, 성인 2명 여행을 준비해줘." required></textarea><button class="primary">여행 계획 요청 ↗</button></form><div id="aiDraftActions" hidden><button class="primary" id="aiApprovePlan">제안 일정을 TRIPFLOW에 저장</button><button id="aiDiscardPlan">초안 삭제</button></div><p class="muted">AI 답변은 초안이며, 항공권·숙소 가격과 입국 요건은 공식 제공처에서 별도 확인해야 합니다.</p>');}
  if(page==="miles"){
@@ -381,9 +410,9 @@ $("#cardMilesForm")?.addEventListener("submit",e=>{
  const taskKey="tripflow-manual-tasks";let tasks=JSON.parse(localStorage.getItem(taskKey)||"null")||["항공권 예약 및 조건 확인","숙소 예약 및 취소 규정 확인","여권·입국 조건 확인","현지 교통 및 이동 계획","여행자 보험 확인"];const drawTasks=()=>{const box=$("#manualTaskList");if(box)box.innerHTML=tasks.map((t,i)=>'<label><input type="checkbox" data-task-check="'+i+'"> <span>'+esc(t)+'</span><button type="button" data-task-delete="'+i+'">삭제</button></label>').join("");};$("#manualTaskForm")?.addEventListener("submit",e=>{e.preventDefault();const value=new FormData(e.target).get("task").trim();if(value){tasks.push(value);localStorage.setItem(taskKey,JSON.stringify(tasks));drawTasks();e.target.reset();}});$("#manualTaskList")?.addEventListener("click",e=>{const b=e.target.closest("[data-task-delete]");if(!b)return;tasks.splice(Number(b.dataset.taskDelete),1);localStorage.setItem(taskKey,JSON.stringify(tasks));drawTasks();});
  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const a={plan:state.plans,expense:state.expenses,deal:state.deals}[b.dataset.del];a.splice(Number(b.dataset.i),1);save();render();});
  $("#print")?.addEventListener("click",()=>print());$("#export")?.addEventListener("click",exportData);
- $("#import")?.addEventListener("change",async e=>{try{state=JSON.parse(await e.target.files[0].text());save();render();}catch{alert("백업 파일을 읽을 수 없습니다.");}});
+ $("#import")?.addEventListener("change",async e=>{try{const file=e.target.files?.[0];if(!file)return;if(file.size>10*1024*1024)throw new Error("백업 파일은 10MB 이하만 복원할 수 있습니다.");const raw=JSON.parse(await file.text());if(!raw||typeof raw!=="object"||Array.isArray(raw)||!Object.keys(emptyState()).some(k=>Array.isArray(raw[k])))throw new Error("TRIPFLOW 백업 데이터 형식이 아닙니다.");if(!confirm("현재 여행 데이터를 백업 파일 내용으로 교체할까요? 먼저 현재 데이터를 내보내는 것을 권장합니다."))return;state=normalizeState(raw);save();notify("여행 데이터 백업을 복원했습니다.");render();}catch(err){notify("백업 복원 실패: "+err.message);}finally{e.target.value="";}});
 }
-function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="tripflow-backup.json";a.click();URL.revokeObjectURL(a.href);}
+function exportData(){const blob=new Blob([JSON.stringify({...state,format:"tripflow-backup-v1",exportedAt:new Date().toISOString()},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="tripflow-backup.json";a.click();URL.revokeObjectURL(a.href);}
 function go(p){page=p;render();$("#sidebar").classList.remove("open");}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>go(b.dataset.page));
 $("#profileButton")?.addEventListener("click",()=>go("settings"));
@@ -397,15 +426,13 @@ window.addEventListener("tripflow-auth-change",async event=>{
   if(user && (!signedInUser || signedInUser.uid!==user.uid)){
     signedInUser=user;storageKey=guestKey+"-"+user.uid;
     state=readLocal(storageKey);
+    const revisionAtLoad=stateRevision;
     updateAccount();render();
     try{
       const cloud=await window.TripflowCloud.load();
       if(cloud && typeof cloud==="object"){
-        state={...emptyState(),...cloud};
-        for(const key of Object.keys(emptyState()))if(!Array.isArray(state[key]))state[key]=[];
-        if(!Number.isFinite(Number(state.budgetLimit)))state.budgetLimit=0;
-        localStorage.setItem(storageKey,JSON.stringify(state));
-        notify("Firebase 여행 데이터 동기화 완료");
+        if(stateRevision===revisionAtLoad){state=normalizeState(cloud);localStorage.setItem(storageKey,JSON.stringify(state));notify("Firebase 여행 데이터 동기화 완료");}
+        else{notify("로그인 중 추가된 변경 사항을 유지하고 클라우드에 저장합니다.");save();}
       }else{
         await window.TripflowCloud.save(state);
         notify("이 기기의 여행 데이터를 계정에 저장했습니다.");
