@@ -19,10 +19,10 @@ https://jin1202h-hub.github.io/tripflow/
 저장소 Settings → Pages → Build and deployment에서 Deploy from a branch를 선택하고 Branch는 main, Folder는 /(root)로 설정한 뒤 Save를 누릅니다.
 
 ## Firebase (선택)
-현재는 로컬 저장 모드입니다. Google 로그인과 기기간 동기화가 필요하면 Firebase 프로젝트를 Spark 무료 플랜으로 만들고 Web 앱 설정을 firebase-config.js에 입력합니다. Authentication에서 Google 로그인을 켜고 Authorized domains에 jin1202h-hub.github.io를 추가합니다. Firestore를 만들고 firestore.rules를 게시해야 합니다. Blaze 유료 플랜으로 전환하지 마세요.
+Firebase 설정이 완료된 환경에서만 Google 로그인을 사용할 수 있습니다. Firebase 프로젝트는 Spark 무료 플랜을 유지하고, Authentication의 Google 제공업체 활성화 및 Authorized domains 등록, Firestore 규칙 게시가 필요합니다. 현재 연결 상태는 실제 브라우저 로그인 테스트로 별도 확인해야 합니다. Blaze 유료 플랜으로 전환하지 마세요.
 
 ## 기능상 한계
-실시간 항공/숙소 가격, 자동 프로모션, 생성형 AI, Canva OAuth 및 예약 API는 공식 공급사 승인과 연동이 필요합니다. 현재 화면은 확인되지 않은 가격을 실시간 정보처럼 표시하지 않습니다. 상담은 외부 유료 AI를 호출하지 않는 체크리스트 방식입니다.
+실시간 항공/숙소 가격, 자동 프로모션, 생성형 AI, Canva OAuth 및 예약 API는 공식 공급사 승인과 연동이 필요합니다. 현재 화면은 확인되지 않은 가격을 실시간 정보처럼 표시하지 않습니다. AI 상담은 서버와 AI 제공자 설정이 완료된 경우에만 실제 생성형 응답을 제공합니다.
 
 ## TRIPFLOW AI 중계 서버 (선택 구성)
 저장소 루트에 render.yaml과 server.js가 있습니다. Render 계정에 GitHub 저장소를 연결하고 Blueprint를 생성하면 무료 웹 서비스 설정을 읽습니다. 무료 서비스는 유휴 시 잠들 수 있어 첫 요청이 지연될 수 있습니다.
@@ -36,7 +36,7 @@ https://jin1202h-hub.github.io/tripflow/
 AI 제공사 API는 별도 계정·키·요금제에 따라 비용이 발생할 수 있습니다. API 키가 없으면 실제 생성형 AI 응답은 작동하지 않습니다. 서버의 /health 응답에서 providerConfigured가 true인지 확인하세요. 배포 후 해당 서버의 HTTPS 주소를 TRIPFLOW 여행 상담 화면에 입력합니다.
 
 ## 사용자 지정 도메인
-www.tripflow.kr는 도메인 등록기관에서 실제 등록을 완료한 뒤에만 연결할 수 있습니다. 도메인 소유권이 확인되면 저장소의 GitHub Pages 설정에서 Custom domain을 지정하고 DNS 레코드를 등록한 다음, 검증이 끝난 뒤 루트의 CNAME 파일에 실제 도메인을 넣어야 합니다. 등록되지 않은 도메인을 코드에서 먼저 지정하면 현재 사이트 접속이 끊길 수 있으므로 CNAME은 임의로 추가하지 않습니다.
+현재 공개 배포 주소는 GitHub Pages 주소입니다. 원하는 짧은 `.com` 도메인은 등록기관에서 실제 등록하고 소유권을 확인한 뒤에만 GitHub Pages의 Custom domain과 DNS에 연결할 수 있습니다. 아직 등록된 도메인이 정해지지 않았으므로 CNAME은 추가하지 않았습니다. 루트 주소로 접속하면 `.html` 확장자는 표시되지 않습니다.
 
 ## 항공권·숙소 실시간 가격
 현재 검색 UI는 한국어 공항/지역 입력을 정규화해 공식 판매처 검색 URL을 구성합니다. 판매처의 실제 가격을 TRIPFLOW 내부에서 비교하려면 각 공급사의 공식 API/제휴 피드 승인과 자격 증명이 필요합니다. 승인 전에는 스크래핑이나 비공개 API를 사용하지 않습니다.
