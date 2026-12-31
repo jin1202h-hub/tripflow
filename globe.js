@@ -8,7 +8,7 @@
  function setDestination(a){
   $("#worldAirportName").textContent=a.n;$("#worldAirportMeta").textContent=[a.city,a.country,a.c].filter(Boolean).join(" · ");
   const links={worldFlight:"https://www.skyscanner.co.kr/transport/flights/icn/"+a.c.toLowerCase()+"/",worldSky:"https://flive.app/",worldBooking:"https://www.booking.com/searchresults.ko.html?ss="+encodeURIComponent(a.city||a.n),worldAgoda:"https://www.agoda.com/search?city="+encodeURIComponent(a.city||a.n)};
-  Object.entries(links).forEach(([id,url])=>{const link=$("#"+id);link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.removeAttribute("data-popup-url");});
+  Object.entries(links).forEach(([id,url])=>{const link=$("#"+id);link.href=url;link.removeAttribute("target");link.removeAttribute("rel");link.setAttribute("data-popup-url","");});
   if(globe)globe.pointOfView({lat:a.lat,lng:a.lng,altitude:1.7},700);
  }
  async function mount(){
