@@ -478,3 +478,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .world-explorer{padding:12px}
  .globe-frame,#tripflowGlobe{height:285px;min-height:285px}
 }
+
+/* Live map and in-app provider viewer */
+.tripflow-map{width:100%;height:clamp(340px,52vh,620px);min-height:340px;border:1px solid var(--tf-border);border-radius:16px;overflow:hidden;background:#e8ece8;z-index:1}
+.map-toolbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+.map-toolbar form{flex:1 1 420px}
+.secondary-button{min-height:44px;padding:11px 16px;border:1px solid var(--tf-border);border-radius:11px;background:var(--tf-panel-2);color:var(--tf-text);font-weight:650;cursor:pointer}
+.map-place-grid{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+.map-saved-place{padding:10px 13px;border:1px solid var(--tf-border);border-radius:10px;background:var(--tf-panel-2);color:var(--tf-text);cursor:pointer}
+.leaflet-container{font-family:inherit}
+.leaflet-control-attribution{font-size:9px!important}
+.provider-window{width:min(1240px,97vw);height:min(900px,95vh)}
+.provider-window iframe{background:#fff}
+.provider-window>p{line-height:1.55}
+@media(max-width:640px){.tripflow-map{height:55vh;min-height:320px}.map-toolbar{display:block}.map-toolbar .secondary-button{width:100%;margin-top:10px}.provider-modal{padding:0}.provider-window{width:100vw;height:100dvh;border-radius:0}.provider-window header{padding:12px}.provider-window>p{font-size:9px}}
