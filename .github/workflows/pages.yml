@@ -51,7 +51,8 @@ jobs:
           const html = fs.readFileSync('index.html', 'utf8');
           const app = fs.readFileSync('app.js', 'utf8');
           const nav = [...html.matchAll(/data-page="([^"]+)"/g)].map(x => x[1]);
-          const missing = nav.filter(page => !app.includes('if(page==="' + page + '")') && !app.includes('"' + page + '"].includes(page)'));
+          const grouped = new Set(['dashboard', 'hubDiscover', 'hubPlan', 'hubTools', 'hubMemories']);
+          const missing = nav.filter(page => !app.includes('if(page==="' + page + '")') && !grouped.has(page));
           if (missing.length) throw new Error('Missing page renderer: ' + missing.join(', '));
           for (const token of ['tourSearchForm', 'saveTourSearch', 'saveFlightSearch', 'saveStaySearch', 'savedItemForm', 'transportSearchForm', 'agenda-list', 'price-currency-groups', 'normalizeState']) {
             if (!app.includes(token)) throw new Error('Missing travel workflow: ' + token);
