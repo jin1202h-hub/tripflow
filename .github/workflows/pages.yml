@@ -44,6 +44,23 @@ jobs:
           JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
           console.log('Validated inline scripts:', scripts.length);
           NODE
+      - name: Validate navigation and travel workflows
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const app = fs.readFileSync('app.js', 'utf8');
+          const nav = [...html.matchAll(/data-page="([^"]+)"/g)].map(x => x[1]);
+          const missing = nav.filter(page => !app.includes('if(page==="' + page + '")') && !app.includes('"' + page + '"].includes(page)'));
+          if (missing.length) throw new Error('Missing page renderer: ' + missing.join(', '));
+          for (const token of ['tourSearchForm', 'saveTourSearch', 'saveFlightSearch', 'saveStaySearch', 'savedItemForm', 'transportSearchForm', 'agenda-list', 'price-currency-groups', 'normalizeState']) {
+            if (!app.includes(token)) throw new Error('Missing travel workflow: ' + token);
+          }
+          const sw = fs.readFileSync('sw.js', 'utf8');
+          const files = [...sw.matchAll(/'\.\/([^']+)'/g)].map(x => x[1]).filter(x => x !== '');
+          for (const file of files) if (!fs.existsSync(file)) throw new Error('Service worker asset missing: ' + file);
+          console.log('Validated navigation pages:', nav.length, 'and service-worker assets:', files.length);
+          NODE
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
