@@ -1,4 +1,4 @@
-const CACHE='tripflow-static-v46';
+const CACHE='tripflow-static-v47';
 const FILES=['./','./index.html','./styles.css','./app.js','./globe.js','./airports.json','./firebase-client.js','./firebase-config.js','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));
